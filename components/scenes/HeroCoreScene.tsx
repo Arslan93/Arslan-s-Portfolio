@@ -163,6 +163,93 @@ function FracturedCore() {
   );
 }
 
+function OrbitingNodes() {
+  const groupRef = useRef<THREE.Group>(null);
+  const nodes = useMemo(
+    () =>
+      Array.from({ length: 18 }, (_, index) => {
+        const angle = (index / 18) * Math.PI * 2;
+        const radius = 2.8 + (index % 4) * 0.28;
+
+        return {
+          color: index % 5 === 0 ? "#f7c948" : index % 3 === 0 ? "#fb7185" : "#22d3ee",
+          position: [
+            Math.cos(angle) * radius,
+            Math.sin(angle * 1.4) * 0.62,
+            Math.sin(angle) * radius,
+          ] as [number, number, number],
+          scale: 0.045 + (index % 3) * 0.018,
+        };
+      }),
+    [],
+  );
+
+  useFrame((state, delta) => {
+    if (!groupRef.current) return;
+    groupRef.current.rotation.y -= delta * 0.16;
+    groupRef.current.rotation.z = THREE.MathUtils.lerp(
+      groupRef.current.rotation.z,
+      state.pointer.x * 0.08,
+      0.05,
+    );
+  });
+
+  return (
+    <group ref={groupRef} position={[1.9, 0.08, -0.1]}>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[2.72, 0.006, 8, 160]} />
+        <meshBasicMaterial color="#60a5fa" opacity={0.42} transparent />
+      </mesh>
+      <mesh rotation={[1.1, 0.4, 0.7]}>
+        <torusGeometry args={[3.16, 0.005, 8, 160]} />
+        <meshBasicMaterial color="#f7c948" opacity={0.28} transparent />
+      </mesh>
+      {nodes.map((node, index) => (
+        <mesh key={index} position={node.position} scale={node.scale}>
+          <sphereGeometry args={[1, 18, 12]} />
+          <meshStandardMaterial
+            color={node.color}
+            emissive={node.color}
+            emissiveIntensity={1.45}
+            metalness={0.2}
+            roughness={0.18}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function HologramRails() {
+  const railsRef = useRef<THREE.Group>(null);
+
+  useFrame((state, delta) => {
+    if (!railsRef.current) return;
+    railsRef.current.rotation.y += delta * 0.035;
+    railsRef.current.position.z = Math.sin(state.clock.elapsedTime * 0.9) * 0.18 - 1.4;
+  });
+
+  return (
+    <group ref={railsRef} position={[1.9, 0, -1.4]}>
+      {Array.from({ length: 9 }, (_, index) => (
+        <mesh
+          key={index}
+          position={[0, (index - 4) * 0.34, 0]}
+          rotation={[0, 0, (index - 4) * 0.08]}
+          scale={[3.8 - Math.abs(index - 4) * 0.24, 0.008, 0.008]}
+        >
+          <boxGeometry args={[1, 1, 1]} />
+          <meshBasicMaterial
+            color={index % 2 === 0 ? "#22d3ee" : "#f7c948"}
+            opacity={0.18}
+            transparent
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 export default function HeroCoreScene() {
   return (
     <Canvas
@@ -176,6 +263,8 @@ export default function HeroCoreScene() {
       <pointLight color="#7c3aed" intensity={7} position={[-3, -1.8, 3]} />
       <pointLight color="#f7c948" intensity={2.3} position={[1, -3, 2]} />
       <ParticleField />
+      <HologramRails />
+      <OrbitingNodes />
       <FracturedCore />
       <EffectComposer multisampling={0}>
         <Bloom

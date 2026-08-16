@@ -13,7 +13,9 @@ import {
   Phone,
   Rocket,
   Sparkles,
+  Stars,
   Trophy,
+  Zap,
 } from "lucide-react";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa6";
 import gsap from "gsap";
@@ -93,6 +95,27 @@ const achievements = [
   "Multiple national-level hackathon participations",
   "AI Engineer Intern - Shippoz E-commerce",
   "AI-powered workflow and automation builder",
+];
+
+const scrollScenes = [
+  {
+    label: "01 / Identity",
+    title: "A 3D portfolio that opens like a product demo.",
+    copy: "The hero scene rotates, scales, and sharpens as you scroll, so the first impression feels alive instead of static.",
+    stat: "3D",
+  },
+  {
+    label: "02 / Systems",
+    title: "AI, automation, and full-stack work move in one flow.",
+    copy: "Each scroll section reveals a different layer: skills, product thinking, hackathon execution, and practical engineering.",
+    stat: "AI",
+  },
+  {
+    label: "03 / Proof",
+    title: "Projects land as cinematic case-study cards.",
+    copy: "The motion is reversible by design: scroll down to unfold the experience, scroll back up to rewind it.",
+    stat: "REV",
+  },
 ];
 
 function MagneticButton({
@@ -306,6 +329,55 @@ export default function PortfolioExperience() {
           },
         );
 
+        const journey = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            end: "bottom bottom",
+            scrub: 1,
+            start: "top top",
+            trigger: ".scroll-cinema",
+          },
+        });
+
+        journey
+          .fromTo(
+            ".scroll-stage",
+            { rotateX: 10, rotateY: -18, scale: 0.88, z: -120 },
+            { rotateX: -8, rotateY: 16, scale: 1.06, z: 80 },
+            0,
+          )
+          .fromTo(".scroll-ring.one", { rotateZ: 0 }, { rotateZ: 250 }, 0)
+          .fromTo(".scroll-ring.two", { rotateZ: 70 }, { rotateZ: -190 }, 0)
+          .fromTo(".scroll-ring.three", { rotateZ: -50 }, { rotateZ: 160 }, 0)
+          .fromTo(".scroll-core", { rotateY: 0, rotateX: 0 }, { rotateY: 260, rotateX: 120 }, 0)
+          .fromTo(
+            ".scroll-orbit-dot",
+            { rotate: 0, transformOrigin: "50% 50%" },
+            { rotate: 360, stagger: 0.04 },
+            0,
+          );
+
+        gsap.utils.toArray<HTMLElement>(".cinema-panel").forEach((panel) => {
+          gsap.fromTo(
+            panel,
+            { autoAlpha: 0.2, filter: "blur(5px)", scale: 0.92, y: 70 },
+            {
+              autoAlpha: 1,
+              duration: 0.45,
+              ease: "power2.out",
+              filter: "blur(0px)",
+              scale: 1,
+              scrollTrigger: {
+                end: "bottom 45%",
+                scrub: true,
+                start: "top 72%",
+                trigger: panel,
+              },
+              y: 0,
+            },
+          );
+        });
+
         gsap.utils.toArray<HTMLElement>(".project-card").forEach((card) => {
           gsap.fromTo(
             card,
@@ -343,7 +415,14 @@ export default function PortfolioExperience() {
       ) : null}
 
       <nav className="site-nav" aria-label="Primary navigation">
-        <a className="nav-brand" href="#top" onClick={(event) => event.preventDefault()}>
+        <a
+          className="nav-brand"
+          href="#top"
+          onClick={(event) => {
+            event.preventDefault();
+            scrollTo("#top");
+          }}
+        >
           <span className="brand-symbol">AM</span>
           <span>
             <span className="brand-text">Arslan Ali Mansoori</span>
@@ -436,6 +515,40 @@ export default function PortfolioExperience() {
         >
           <ArrowDown size={18} />
         </button>
+      </section>
+
+      <section className="scroll-cinema" aria-label="Scroll animated 3D portfolio journey">
+        <div className="cinema-sticky">
+          <div className="cinema-background" aria-hidden="true">
+            <span className="scanline" />
+            <div className="scroll-stage">
+              <span className="scroll-ring one" />
+              <span className="scroll-ring two" />
+              <span className="scroll-ring three" />
+              <span className="scroll-core">
+                <span className="core-face front">AI</span>
+                <span className="core-face back">UX</span>
+                <span className="core-face right">API</span>
+                <span className="core-face left">3D</span>
+                <span className="core-face top">WEB</span>
+                <span className="core-face bottom">BOT</span>
+              </span>
+              <span className="scroll-orbit-dot dot-a" />
+              <span className="scroll-orbit-dot dot-b" />
+              <span className="scroll-orbit-dot dot-c" />
+            </div>
+          </div>
+        </div>
+        <div className="cinema-content">
+          {scrollScenes.map((scene) => (
+            <article className="cinema-panel" key={scene.label}>
+              <span className="cinema-label">{scene.label}</span>
+              <h2>{scene.title}</h2>
+              <p>{scene.copy}</p>
+              <span className="cinema-stat">{scene.stat}</span>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className="section" id="about">
@@ -547,11 +660,14 @@ export default function PortfolioExperience() {
         <div className="section-inner">
           <div className="section-header" data-reveal>
             <span className="section-kicker">Projects</span>
-            <h2 className="section-title">Hackathon speed, production-minded interfaces.</h2>
+            <h2 className="section-title">Case studies with depth, motion, and proof.</h2>
           </div>
           <div className="projects-grid">
-            {projects.map((project) => (
+            {projects.map((project, index) => (
               <article className="project-card" key={project.title}>
+                <div className="project-index" aria-hidden="true">
+                  0{index + 1}
+                </div>
                 <div className="project-visual" aria-hidden="true">
                   <SceneBlock variant={project.glyph} />
                 </div>
@@ -612,6 +728,31 @@ export default function PortfolioExperience() {
                 {achievement}
               </span>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section signal-section" aria-label="Portfolio signal">
+        <div className="section-inner signal-grid">
+          <div className="signal-copy" data-reveal>
+            <span className="section-kicker">Why it stands out</span>
+            <h2 className="section-title">Motion with purpose, not just decoration.</h2>
+            <p className="section-copy">
+              The page now uses scroll progress as the controller: every reveal, rotation, and case-study
+              entrance can be played forward or backward by the visitor.
+            </p>
+          </div>
+          <div className="signal-list">
+            <article className="signal-card" data-reveal>
+              <Stars size={22} />
+              <h3>Cinematic first fold</h3>
+              <p>Layered 3D geometry, smooth cursor response, and strong name-first positioning.</p>
+            </article>
+            <article className="signal-card" data-reveal>
+              <Zap size={22} />
+              <h3>Scroll-controlled story</h3>
+              <p>Scrubbed animation reverses naturally when visitors move back up the page.</p>
+            </article>
           </div>
         </div>
       </section>
