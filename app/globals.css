@@ -666,33 +666,43 @@ button {
   transform: translate3d(40px, -220px, 60px);
 }
 
-.cinema-content {
-  position: relative;
+.cinema-stage-panels {
+  position: absolute;
+  inset: 0;
   z-index: 5;
-  display: grid;
   width: min(var(--max-width), calc(100vw - 2rem));
-  gap: 42vh;
-  padding: 100vh 0 42vh;
-  margin: -100vh auto 0;
+  margin: 0 auto;
   pointer-events: none;
 }
 
 .cinema-panel {
-  position: relative;
-  width: min(470px, 100%);
-  min-height: 300px;
-  padding: 1.35rem;
-  margin-top: 2rem;
-  border: 1px solid rgba(16, 24, 40, 0.11);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.76);
-  box-shadow: 0 28px 80px rgba(16, 24, 40, 0.14);
-  backdrop-filter: blur(22px) saturate(1.18);
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  width: min(490px, 100%);
+  min-height: 270px;
+  padding: 1.6rem 1.8rem;
+  border: 1px solid rgba(16, 24, 40, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 28px 80px rgba(16, 24, 40, 0.16);
+  backdrop-filter: blur(24px) saturate(1.2);
   pointer-events: auto;
+  will-change: transform, opacity;
+  opacity: 0;
+  visibility: hidden;
 }
 
-.cinema-panel:nth-child(even) {
-  justify-self: end;
+.cinema-panel-1,
+.cinema-panel-3 {
+  left: 0;
+  right: auto;
+}
+
+.cinema-panel-2 {
+  left: auto;
+  right: 0;
 }
 
 .cinema-label {
@@ -708,8 +718,8 @@ button {
 .cinema-panel h2 {
   margin: 0.7rem 0 0;
   color: #101828;
-  font-size: 2.2rem;
-  line-height: 1.08;
+  font-size: 2.1rem;
+  line-height: 1.15;
   letter-spacing: 0;
 }
 
@@ -722,10 +732,10 @@ button {
 
 .cinema-stat {
   position: absolute;
-  right: 1rem;
+  right: 1.4rem;
   bottom: 0.8rem;
   color: rgba(37, 99, 235, 0.09);
-  font-size: 4.2rem;
+  font-size: 4rem;
   font-weight: 900;
   line-height: 1;
   pointer-events: none;
@@ -1457,15 +1467,17 @@ button {
     transform: translate3d(24px, -138px, 40px);
   }
 
-  .cinema-content {
-    gap: 32vh;
-    padding-top: 96vh;
-  }
-
   .cinema-panel,
-  .cinema-panel:nth-child(even) {
-    justify-self: center;
-    min-height: 260px;
+  .cinema-panel:nth-child(even),
+  .cinema-panel-1,
+  .cinema-panel-2,
+  .cinema-panel-3 {
+    left: 50%;
+    right: auto;
+    transform: translate(-50%, -50%);
+    width: min(440px, calc(100vw - 2.5rem));
+    min-height: 240px;
+    padding: 1.3rem;
   }
 
   .cinema-panel h2 {

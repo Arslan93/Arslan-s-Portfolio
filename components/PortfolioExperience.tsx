@@ -290,44 +290,46 @@ export default function PortfolioExperience() {
       });
 
       journey
+        .to(".hero-copy", { autoAlpha: 0, y: -60, duration: 0.12, ease: "power2.inOut" }, 0.02)
+        .to(".scroll-indicator", { autoAlpha: 0, duration: 0.06, ease: "power1.out" }, 0.02)
         .fromTo(
           ".scroll-stage",
           { rotateX: 8, rotateY: -22, scale: 0.82, z: -140 },
-          { rotateX: -10, rotateY: 22, scale: 1.08, z: 90 },
+          { rotateX: -10, rotateY: 22, scale: 1.08, z: 90, duration: 1 },
           0,
         )
-        .to(".hero-copy", { autoAlpha: 0.12, scale: 0.92, y: -70 }, 0.16)
-        .fromTo(".hero-canvas", { scale: 1.02 }, { scale: 1.14 }, 0)
-        .fromTo(".scroll-ring.one", { rotateZ: 0 }, { rotateZ: 250 }, 0)
-        .fromTo(".scroll-ring.two", { rotateZ: 70 }, { rotateZ: -190 }, 0)
-        .fromTo(".scroll-ring.three", { rotateZ: -50 }, { rotateZ: 160 }, 0)
-        .fromTo(".scroll-core", { rotateY: 0, rotateX: 0 }, { rotateY: 260, rotateX: 120 }, 0)
+        .fromTo(".hero-canvas", { scale: 1.02 }, { scale: 1.14, duration: 1 }, 0)
+        .fromTo(".scroll-ring.one", { rotateZ: 0 }, { rotateZ: 250, duration: 1 }, 0)
+        .fromTo(".scroll-ring.two", { rotateZ: 70 }, { rotateZ: -190, duration: 1 }, 0)
+        .fromTo(".scroll-ring.three", { rotateZ: -50 }, { rotateZ: 160, duration: 1 }, 0)
+        .fromTo(".scroll-core", { rotateY: 0, rotateX: 0 }, { rotateY: 260, rotateX: 120, duration: 1 }, 0)
         .fromTo(
           ".scroll-orbit-dot",
           { rotate: 0, transformOrigin: "50% 50%" },
-          { rotate: 360, stagger: 0.04 },
+          { rotate: 360, stagger: 0.04, duration: 1 },
           0,
-        );
-
-      gsap.utils.toArray<HTMLElement>(".cinema-panel").forEach((panel) => {
-        gsap.fromTo(
-          panel,
-          { autoAlpha: 0.2, scale: 0.94, y: 50 },
-          {
-            autoAlpha: 1,
-            duration: 0.45,
-            ease: "power2.out",
-            scale: 1,
-            scrollTrigger: {
-              end: "bottom 45%",
-              scrub: true,
-              start: "top 72%",
-              trigger: panel,
-            },
-            y: 0,
-          },
-        );
-      });
+        )
+        .fromTo(
+          ".cinema-panel-1",
+          { autoAlpha: 0, y: 50, scale: 0.95 },
+          { autoAlpha: 1, y: 0, scale: 1, duration: 0.08, ease: "power2.out" },
+          0.18,
+        )
+        .to(".cinema-panel-1", { autoAlpha: 0, y: -50, scale: 0.95, duration: 0.08, ease: "power2.in" }, 0.38)
+        .fromTo(
+          ".cinema-panel-2",
+          { autoAlpha: 0, y: 50, scale: 0.95 },
+          { autoAlpha: 1, y: 0, scale: 1, duration: 0.08, ease: "power2.out" },
+          0.46,
+        )
+        .to(".cinema-panel-2", { autoAlpha: 0, y: -50, scale: 0.95, duration: 0.08, ease: "power2.in" }, 0.66)
+        .fromTo(
+          ".cinema-panel-3",
+          { autoAlpha: 0, y: 50, scale: 0.95 },
+          { autoAlpha: 1, y: 0, scale: 1, duration: 0.08, ease: "power2.out" },
+          0.74,
+        )
+        .to(".cinema-panel-3", { autoAlpha: 0, y: -50, scale: 0.95, duration: 0.08, ease: "power2.in" }, 0.92);
 
       gsap.utils.toArray<HTMLElement>(".project-card").forEach((card) => {
         gsap.fromTo(
@@ -478,6 +480,16 @@ export default function PortfolioExperience() {
               </motion.div>
             </div>
           </div>
+          <div className="cinema-stage-panels">
+            {scrollScenes.map((scene, index) => (
+              <article className={`cinema-panel cinema-panel-${index + 1}`} key={scene.label}>
+                <span className="cinema-label">{scene.label}</span>
+                <h2>{scene.title}</h2>
+                <p>{scene.copy}</p>
+                <span className="cinema-stat">{scene.stat}</span>
+              </article>
+            ))}
+          </div>
           <button
             aria-label="Scroll through 3D portfolio story"
             className="scroll-indicator"
@@ -486,16 +498,6 @@ export default function PortfolioExperience() {
           >
             <ArrowDown size={18} />
           </button>
-        </div>
-        <div className="cinema-content">
-          {scrollScenes.map((scene) => (
-            <article className="cinema-panel" key={scene.label}>
-              <span className="cinema-label">{scene.label}</span>
-              <h2>{scene.title}</h2>
-              <p>{scene.copy}</p>
-              <span className="cinema-stat">{scene.stat}</span>
-            </article>
-          ))}
         </div>
       </section>
 
