@@ -171,49 +171,6 @@ function MagneticButton({
   );
 }
 
-function IntroOverlay({ onSkip }: { onSkip: () => void }) {
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const startedAt = performance.now();
-    let frame = 0;
-
-    const tick = () => {
-      const elapsed = performance.now() - startedAt;
-      const nextProgress = Math.min(100, Math.round((elapsed / 1500) * 100));
-      setProgress(nextProgress);
-      if (nextProgress < 100) {
-        frame = requestAnimationFrame(tick);
-      } else {
-        window.setTimeout(onSkip, 260);
-      }
-    };
-
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [onSkip]);
-
-  return (
-    <motion.div className="intro-loader" exit={{ opacity: 0 }} initial={{ opacity: 1 }}>
-      <div className="intro-panel">
-        <div className="intro-mark" aria-hidden="true">
-          AM
-        </div>
-        <p className="intro-copy">Assembling neural geometry</p>
-        <div className="intro-bar" aria-hidden="true">
-          <span className="intro-progress" style={{ width: `${progress}%` }} />
-        </div>
-        <div className="intro-meta">
-          <span>{progress}%</span>
-          <button className="skip-intro" type="button" onClick={onSkip}>
-            Skip
-          </button>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
 function CustomCursor() {
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
@@ -266,139 +223,135 @@ function SceneBlock({
 
 export default function PortfolioExperience() {
   const pageRef = useRef<HTMLElement | null>(null);
-  const [introVisible, setIntroVisible] = useState(true);
   const prefersReducedMotion = useReducedMotion();
   const repeatedAchievements = useMemo(() => [...achievements, ...achievements], []);
 
   useEffect(() => {
     if (prefersReducedMotion) return;
 
-    const lenis = new Lenis({
-      lerp: 0.08,
-      smoothWheel: true,
-      wheelMultiplier: 0.9,
-    });
-
-    let frame = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      frame = requestAnimationFrame(raf);
-    };
-
-    frame = requestAnimationFrame(raf);
-    return () => {
-      cancelAnimationFrame(frame);
-      lenis.destroy();
-    };
-  }, [prefersReducedMotion]);
-
-  useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
 
-    const context = gsap.context(() => {
-      if (!prefersReducedMotion) {
-        gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
-          gsap.fromTo(
-            element,
-            { autoAlpha: 0, y: 42 },
-            {
-              autoAlpha: 1,
-              duration: 0.85,
-              ease: "power3.out",
-              scrollTrigger: {
-                start: "top 86%",
-                trigger: element,
-              },
-              y: 0,
-            },
-          );
-        });
+    const lenis = new Lenis({
+      lerp: 0.09,
+      smoothWheel: true,
+      wheelMultiplier: 1.0,
+    });
 
+    lenis.on("scroll", ScrollTrigger.update);
+
+    const ticker = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+
+    gsap.ticker.add(ticker);
+    gsap.ticker.lagSmoothing(0);
+
+    const context = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
         gsap.fromTo(
-          ".timeline-progress",
-          { scaleY: 0 },
+          element,
+          { autoAlpha: 0, y: 32 },
           {
-            ease: "none",
-            scaleY: 1,
+            autoAlpha: 1,
+            duration: 0.75,
+            ease: "power3.out",
             scrollTrigger: {
-              end: "bottom 65%",
-              scrub: true,
-              start: "top 82%",
-              trigger: ".timeline",
+              start: "top 88%",
+              trigger: element,
             },
+            y: 0,
           },
         );
+      });
 
-        const journey = gsap.timeline({
-          defaults: { ease: "none" },
+      gsap.fromTo(
+        ".timeline-progress",
+        { scaleY: 0 },
+        {
+          ease: "none",
+          scaleY: 1,
           scrollTrigger: {
-            end: "bottom bottom",
-            scrub: 1,
-            start: "top top",
-            trigger: ".scroll-cinema",
+            end: "bottom 65%",
+            scrub: true,
+            start: "top 82%",
+            trigger: ".timeline",
           },
-        });
+        },
+      );
 
-        journey
-          .fromTo(
-            ".scroll-stage",
-            { rotateX: 10, rotateY: -18, scale: 0.88, z: -120 },
-            { rotateX: -8, rotateY: 16, scale: 1.06, z: 80 },
-            0,
-          )
-          .fromTo(".scroll-ring.one", { rotateZ: 0 }, { rotateZ: 250 }, 0)
-          .fromTo(".scroll-ring.two", { rotateZ: 70 }, { rotateZ: -190 }, 0)
-          .fromTo(".scroll-ring.three", { rotateZ: -50 }, { rotateZ: 160 }, 0)
-          .fromTo(".scroll-core", { rotateY: 0, rotateX: 0 }, { rotateY: 260, rotateX: 120 }, 0)
-          .fromTo(
-            ".scroll-orbit-dot",
-            { rotate: 0, transformOrigin: "50% 50%" },
-            { rotate: 360, stagger: 0.04 },
-            0,
-          );
+      const journey = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          end: "bottom bottom",
+          scrub: 1,
+          start: "top top",
+          trigger: ".scroll-cinema",
+        },
+      });
 
-        gsap.utils.toArray<HTMLElement>(".cinema-panel").forEach((panel) => {
-          gsap.fromTo(
-            panel,
-            { autoAlpha: 0.2, filter: "blur(5px)", scale: 0.92, y: 70 },
-            {
-              autoAlpha: 1,
-              duration: 0.45,
-              ease: "power2.out",
-              filter: "blur(0px)",
-              scale: 1,
-              scrollTrigger: {
-                end: "bottom 45%",
-                scrub: true,
-                start: "top 72%",
-                trigger: panel,
-              },
-              y: 0,
+      journey
+        .fromTo(
+          ".scroll-stage",
+          { rotateX: 8, rotateY: -22, scale: 0.82, z: -140 },
+          { rotateX: -10, rotateY: 22, scale: 1.08, z: 90 },
+          0,
+        )
+        .to(".hero-copy", { autoAlpha: 0.12, scale: 0.92, y: -70 }, 0.16)
+        .fromTo(".hero-canvas", { scale: 1.02 }, { scale: 1.14 }, 0)
+        .fromTo(".scroll-ring.one", { rotateZ: 0 }, { rotateZ: 250 }, 0)
+        .fromTo(".scroll-ring.two", { rotateZ: 70 }, { rotateZ: -190 }, 0)
+        .fromTo(".scroll-ring.three", { rotateZ: -50 }, { rotateZ: 160 }, 0)
+        .fromTo(".scroll-core", { rotateY: 0, rotateX: 0 }, { rotateY: 260, rotateX: 120 }, 0)
+        .fromTo(
+          ".scroll-orbit-dot",
+          { rotate: 0, transformOrigin: "50% 50%" },
+          { rotate: 360, stagger: 0.04 },
+          0,
+        );
+
+      gsap.utils.toArray<HTMLElement>(".cinema-panel").forEach((panel) => {
+        gsap.fromTo(
+          panel,
+          { autoAlpha: 0.2, scale: 0.94, y: 50 },
+          {
+            autoAlpha: 1,
+            duration: 0.45,
+            ease: "power2.out",
+            scale: 1,
+            scrollTrigger: {
+              end: "bottom 45%",
+              scrub: true,
+              start: "top 72%",
+              trigger: panel,
             },
-          );
-        });
+            y: 0,
+          },
+        );
+      });
 
-        gsap.utils.toArray<HTMLElement>(".project-card").forEach((card) => {
-          gsap.fromTo(
-            card,
-            { autoAlpha: 0, rotateX: 8, y: 56 },
-            {
-              autoAlpha: 1,
-              duration: 0.9,
-              ease: "power3.out",
-              rotateX: 0,
-              scrollTrigger: {
-                start: "top 84%",
-                trigger: card,
-              },
-              y: 0,
+      gsap.utils.toArray<HTMLElement>(".project-card").forEach((card) => {
+        gsap.fromTo(
+          card,
+          { autoAlpha: 0, y: 42 },
+          {
+            autoAlpha: 1,
+            duration: 0.75,
+            ease: "power3.out",
+            scrollTrigger: {
+              start: "top 86%",
+              trigger: card,
             },
-          );
-        });
-      }
+            y: 0,
+          },
+        );
+      });
     }, pageRef);
 
-    return () => context.revert();
+    return () => {
+      context.revert();
+      gsap.ticker.remove(ticker);
+      lenis.destroy();
+    };
   }, [prefersReducedMotion]);
 
   const scrollTo = (selector: string) => {
@@ -410,9 +363,6 @@ export default function PortfolioExperience() {
   return (
     <main ref={pageRef} className="portfolio-shell">
       <CustomCursor />
-      {introVisible && !prefersReducedMotion ? (
-        <IntroOverlay onSkip={() => setIntroVisible(false)} />
-      ) : null}
 
       <nav className="site-nav" aria-label="Primary navigation">
         <a
@@ -437,88 +387,17 @@ export default function PortfolioExperience() {
         </div>
       </nav>
 
-      <section className="hero-section" id="top">
-        <div className="hero-canvas" aria-hidden="true">
-          {prefersReducedMotion ? (
-            <div className="reduced-core" />
-          ) : (
-            <Suspense fallback={<div className="scene-fallback" />}>
-              <HeroCoreScene />
-            </Suspense>
-          )}
-        </div>
-        <div className="hero-inner">
-          <div className="hero-copy">
-            <motion.p
-              animate={{ opacity: 1, y: 0 }}
-              className="eyebrow"
-              initial={{ opacity: 0, y: 18 }}
-              transition={{ delay: 1.05, duration: 0.65, ease: "easeOut" }}
-            >
-              AI systems // product engineering // automation
-            </motion.p>
-            <motion.h1
-              animate={{ opacity: 1, y: 0 }}
-              className="hero-title"
-              initial={{ opacity: 0, y: 28 }}
-              transition={{ delay: 1.16, duration: 0.8, ease: "easeOut" }}
-            >
-              <span className="gradient-text">Arslan Ali Mansoori</span>
-            </motion.h1>
-            <motion.p
-              animate={{ opacity: 1, y: 0 }}
-              className="hero-role"
-              initial={{ opacity: 0, y: 18 }}
-              transition={{ delay: 1.28, duration: 0.65, ease: "easeOut" }}
-            >
-              AI Engineer & Full-Stack Developer
-            </motion.p>
-            <motion.p
-              animate={{ opacity: 1, y: 0 }}
-              className="hero-tagline"
-              initial={{ opacity: 0, y: 18 }}
-              transition={{ delay: 1.36, duration: 0.65, ease: "easeOut" }}
-            >
-              Building AI-powered products, from hackathon prototypes to production systems.
-            </motion.p>
-            <motion.div
-              animate={{ opacity: 1, y: 0 }}
-              className="hero-actions"
-              initial={{ opacity: 0, y: 18 }}
-              transition={{ delay: 1.46, duration: 0.65, ease: "easeOut" }}
-            >
-              <MagneticButton
-                ariaLabel="View projects"
-                className="primary"
-                onClick={() => scrollTo("#projects")}
-              >
-                <Rocket size={18} />
-                View Projects
-              </MagneticButton>
-              <MagneticButton
-                ariaLabel="Download resume"
-                className="secondary"
-                download
-                href="/arslan-ali-mansoori-resume.pdf"
-              >
-                <Download size={18} />
-                Download Resume
-              </MagneticButton>
-            </motion.div>
+      <section className="hero-section scroll-cinema" id="top" aria-label="Scroll animated 3D portfolio journey">
+        <div className="cinema-sticky hero-sticky">
+          <div className="hero-canvas" aria-hidden="true">
+            {prefersReducedMotion ? (
+              <div className="reduced-core" />
+            ) : (
+              <Suspense fallback={<div className="scene-fallback" />}>
+                <HeroCoreScene />
+              </Suspense>
+            )}
           </div>
-        </div>
-        <button
-          aria-label="Scroll to about section"
-          className="scroll-indicator"
-          onClick={() => scrollTo("#about")}
-          type="button"
-        >
-          <ArrowDown size={18} />
-        </button>
-      </section>
-
-      <section className="scroll-cinema" aria-label="Scroll animated 3D portfolio journey">
-        <div className="cinema-sticky">
           <div className="cinema-background" aria-hidden="true">
             <span className="scanline" />
             <div className="scroll-stage">
@@ -538,6 +417,75 @@ export default function PortfolioExperience() {
               <span className="scroll-orbit-dot dot-c" />
             </div>
           </div>
+          <div className="hero-inner">
+            <div className="hero-copy">
+              <motion.p
+                animate={{ opacity: 1, y: 0 }}
+                className="eyebrow"
+                initial={{ opacity: 0, y: 18 }}
+                transition={{ delay: 0.2, duration: 0.65, ease: "easeOut" }}
+              >
+                AI systems // product engineering // automation
+              </motion.p>
+              <motion.h1
+                animate={{ opacity: 1, y: 0 }}
+                className="hero-title"
+                initial={{ opacity: 0, y: 28 }}
+                transition={{ delay: 0.3, duration: 0.8, ease: "easeOut" }}
+              >
+                <span className="gradient-text">Arslan Ali Mansoori</span>
+              </motion.h1>
+              <motion.p
+                animate={{ opacity: 1, y: 0 }}
+                className="hero-role"
+                initial={{ opacity: 0, y: 18 }}
+                transition={{ delay: 0.42, duration: 0.65, ease: "easeOut" }}
+              >
+                AI Engineer & Full-Stack Developer
+              </motion.p>
+              <motion.p
+                animate={{ opacity: 1, y: 0 }}
+                className="hero-tagline"
+                initial={{ opacity: 0, y: 18 }}
+                transition={{ delay: 0.5, duration: 0.65, ease: "easeOut" }}
+              >
+                Bright, practical AI products with polished interfaces, strong automation, and real
+                full-stack execution.
+              </motion.p>
+              <motion.div
+                animate={{ opacity: 1, y: 0 }}
+                className="hero-actions"
+                initial={{ opacity: 0, y: 18 }}
+                transition={{ delay: 0.6, duration: 0.65, ease: "easeOut" }}
+              >
+                <MagneticButton
+                  ariaLabel="View projects"
+                  className="primary"
+                  onClick={() => scrollTo("#projects")}
+                >
+                  <Rocket size={18} />
+                  View Projects
+                </MagneticButton>
+                <MagneticButton
+                  ariaLabel="Download resume"
+                  className="secondary"
+                  download
+                  href="/arslan-ali-mansoori-resume.pdf"
+                >
+                  <Download size={18} />
+                  Download Resume
+                </MagneticButton>
+              </motion.div>
+            </div>
+          </div>
+          <button
+            aria-label="Scroll through 3D portfolio story"
+            className="scroll-indicator"
+            onClick={() => scrollTo("#about")}
+            type="button"
+          >
+            <ArrowDown size={18} />
+          </button>
         </div>
         <div className="cinema-content">
           {scrollScenes.map((scene) => (

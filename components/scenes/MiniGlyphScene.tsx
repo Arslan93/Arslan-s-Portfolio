@@ -1,140 +1,290 @@
 "use client";
 
-import { Float } from "@react-three/drei";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Bloom, EffectComposer } from "@react-three/postprocessing";
-import { useRef } from "react";
-import * as THREE from "three";
+import React, { useState, useRef, useCallback } from "react";
 
 type MiniGlyphSceneProps = {
   variant?: "network" | "detector" | "aircraft" | "sustainability" | "contact";
 };
 
-function Glyph({ variant = "network" }: MiniGlyphSceneProps) {
-  const groupRef = useRef<THREE.Group>(null);
-
-  useFrame((state, delta) => {
-    if (!groupRef.current) return;
-    groupRef.current.rotation.y += delta * 0.36;
-    groupRef.current.rotation.x = THREE.MathUtils.lerp(
-      groupRef.current.rotation.x,
-      state.pointer.y * 0.18,
-      0.06,
-    );
-    groupRef.current.position.x = THREE.MathUtils.lerp(
-      groupRef.current.position.x,
-      state.pointer.x * 0.12,
-      0.06,
-    );
-  });
-
-  const color =
-    variant === "sustainability" ? "#34d399" : variant === "aircraft" ? "#f7c948" : "#22d3ee";
-  const accent = variant === "detector" ? "#fb7185" : "#7c3aed";
-
-  return (
-    <Float floatIntensity={1.7} rotationIntensity={0.7} speed={1.6}>
-      <group ref={groupRef}>
-        {variant === "aircraft" ? (
-          <>
-            <mesh rotation={[0, 0, Math.PI / 4]} scale={[1.7, 0.12, 0.1]}>
-              <boxGeometry args={[1, 1, 1]} />
-              <meshStandardMaterial
-                color={color}
-                emissive={color}
-                emissiveIntensity={0.9}
-                metalness={0.6}
-                roughness={0.22}
-              />
-            </mesh>
-            <mesh scale={[0.18, 1.15, 0.12]}>
-              <boxGeometry args={[1, 1, 1]} />
-              <meshStandardMaterial
-                color="#ffffff"
-                emissive={accent}
-                emissiveIntensity={0.75}
-                metalness={0.5}
-                roughness={0.24}
-              />
-            </mesh>
-          </>
-        ) : variant === "sustainability" ? (
-          <>
-            <mesh scale={1.05}>
-              <icosahedronGeometry args={[1, 2]} />
-              <meshStandardMaterial
-                color="#0d261e"
-                emissive={color}
-                emissiveIntensity={0.72}
-                metalness={0.28}
-                roughness={0.3}
-                wireframe
-              />
-            </mesh>
-            <mesh rotation={[0.2, 0.5, 0.1]} scale={[0.72, 1.28, 0.72]}>
-              <sphereGeometry args={[0.55, 32, 16]} />
-              <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.9} opacity={0.58} transparent />
-            </mesh>
-          </>
-        ) : variant === "contact" ? (
-          <>
-            <mesh scale={1.1}>
-              <torusKnotGeometry args={[0.86, 0.09, 160, 12]} />
-              <meshStandardMaterial
-                color={color}
-                emissive={color}
-                emissiveIntensity={0.88}
-                metalness={0.72}
-                roughness={0.2}
-              />
-            </mesh>
-            <mesh scale={0.42}>
-              <sphereGeometry args={[1, 24, 16]} />
-              <meshBasicMaterial color={accent} opacity={0.62} transparent />
-            </mesh>
-          </>
-        ) : (
-          <>
-            <mesh scale={variant === "detector" ? [1, 1, 0.22] : [1, 1, 1]}>
-              <octahedronGeometry args={[1, 1]} />
-              <meshStandardMaterial
-                color="#101827"
-                emissive={color}
-                emissiveIntensity={0.9}
-                metalness={0.65}
-                roughness={0.2}
-                wireframe
-              />
-            </mesh>
-            <mesh rotation={[Math.PI / 2, 0, 0]} scale={1.28}>
-              <torusGeometry args={[0.9, 0.018, 12, 96]} />
-              <meshBasicMaterial color={accent} opacity={0.78} transparent />
-            </mesh>
-            <mesh scale={0.34}>
-              <sphereGeometry args={[1, 24, 16]} />
-              <meshStandardMaterial color="#ffffff" emissive={accent} emissiveIntensity={1.2} />
-            </mesh>
-          </>
-        )}
-      </group>
-    </Float>
-  );
-}
-
 export default function MiniGlyphScene({ variant = "network" }: MiniGlyphSceneProps) {
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 24;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -24;
+    setTilt({ x, y });
+  }, []);
+
+  const handlePointerLeave = useCallback(() => {
+    setTilt({ x: 0, y: 0 });
+  }, []);
+
+  const palettes = {
+    network: {
+      primary: "#2563eb",
+      secondary: "#7c3aed",
+      glow: "rgba(37, 99, 235, 0.45)",
+      bg: "rgba(37, 99, 235, 0.05)",
+      label: "AI CORE",
+    },
+    detector: {
+      primary: "#00a9d6",
+      secondary: "#fb7185",
+      glow: "rgba(0, 169, 214, 0.45)",
+      bg: "rgba(0, 169, 214, 0.05)",
+      label: "DETECTOR",
+    },
+    aircraft: {
+      primary: "#f59e0b",
+      secondary: "#38bdf8",
+      glow: "rgba(245, 158, 11, 0.45)",
+      bg: "rgba(245, 158, 11, 0.05)",
+      label: "AVIONICS",
+    },
+    sustainability: {
+      primary: "#10b981",
+      secondary: "#06b6d4",
+      glow: "rgba(16, 185, 129, 0.45)",
+      bg: "rgba(16, 185, 129, 0.05)",
+      label: "ECO MATRIX",
+    },
+    contact: {
+      primary: "#8b5cf6",
+      secondary: "#00a9d6",
+      glow: "rgba(139, 92, 246, 0.45)",
+      bg: "rgba(139, 92, 246, 0.05)",
+      label: "DISPATCH",
+    },
+  }[variant];
+
   return (
-    <Canvas
-      camera={{ fov: 42, position: [0, 0, 5] }}
-      dpr={[1, 1.5]}
-      gl={{ antialias: true, alpha: true }}
+    <div
+      ref={containerRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="relative w-full h-full flex items-center justify-center select-none overflow-hidden"
+      style={{
+        perspective: 900,
+        background: `radial-gradient(circle at 50% 50%, ${palettes.bg}, transparent 72%)`,
+      }}
     >
-      <ambientLight intensity={0.55} />
-      <pointLight color="#22d3ee" intensity={6} position={[3, 2, 4]} />
-      <pointLight color="#7c3aed" intensity={4} position={[-2, -2, 3]} />
-      <Glyph variant={variant} />
-      <EffectComposer multisampling={0}>
-        <Bloom intensity={0.95} luminanceSmoothing={0.35} luminanceThreshold={0.16} mipmapBlur />
-      </EffectComposer>
-    </Canvas>
+      <div
+        className="relative w-36 h-36 flex items-center justify-center transition-transform duration-300 ease-out"
+        style={{
+          transformStyle: "preserve-3d",
+          transform: `rotateX(${tilt.y}deg) rotateY(${tilt.x}deg)`,
+        }}
+      >
+        <div
+          className="absolute inset-0 rounded-full blur-xl pointer-events-none opacity-50 transition-opacity duration-300 group-hover:opacity-80"
+          style={{ background: palettes.glow }}
+        />
+
+        {variant === "detector" && (
+          <div className="relative w-28 h-28 flex items-center justify-center">
+            <div
+              className="absolute inset-0 rounded-full border border-dashed animate-spin"
+              style={{
+                borderColor: palettes.primary,
+                opacity: 0.5,
+                animationDuration: "18s",
+              }}
+            />
+            <div
+              className="absolute inset-2 rounded-full border"
+              style={{ borderColor: `${palettes.secondary}66` }}
+            />
+            <div
+              className="absolute inset-5 rounded-full border border-dashed animate-spin"
+              style={{
+                borderColor: palettes.primary,
+                opacity: 0.7,
+                animationDirection: "reverse",
+                animationDuration: "10s",
+              }}
+            />
+            <div
+              className="absolute inset-0 rounded-full animate-spin pointer-events-none"
+              style={{
+                background: `conic-gradient(from 0deg, transparent 270deg, ${palettes.primary}44 360deg)`,
+                animationDuration: "3.5s",
+              }}
+            />
+            <div
+              className="relative w-8 h-8 rotate-45 border-2 flex items-center justify-center shadow-lg transition-transform duration-500"
+              style={{
+                borderColor: palettes.primary,
+                boxShadow: `0 0 16px ${palettes.glow}`,
+                background: "rgba(255, 255, 255, 0.9)",
+              }}
+            >
+              <div
+                className="w-3 h-3 rounded-full animate-ping"
+                style={{ background: palettes.secondary }}
+              />
+            </div>
+            <span className="absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2" style={{ borderColor: palettes.secondary }} />
+            <span className="absolute top-0 right-0 w-2 h-2 border-t-2 border-r-2" style={{ borderColor: palettes.secondary }} />
+            <span className="absolute bottom-0 left-0 w-2 h-2 border-b-2 border-l-2" style={{ borderColor: palettes.secondary }} />
+            <span className="absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2" style={{ borderColor: palettes.secondary }} />
+          </div>
+        )}
+
+        {variant === "aircraft" && (
+          <div className="relative w-28 h-28 flex items-center justify-center">
+            <div
+              className="absolute inset-0 rounded-full border border-dashed animate-spin"
+              style={{
+                borderColor: palettes.primary,
+                opacity: 0.55,
+                animationDuration: "24s",
+              }}
+            />
+            <div
+              className="absolute inset-3 rounded-full border"
+              style={{ borderColor: "rgba(245, 158, 11, 0.35)" }}
+            />
+            <div className="absolute w-12 h-px bg-amber-400/40 -translate-y-4" />
+            <div className="absolute w-16 h-px bg-amber-400/60" />
+            <div className="absolute w-12 h-px bg-amber-400/40 translate-y-4" />
+            <svg
+              viewBox="0 0 24 24"
+              className="w-12 h-12 transition-transform duration-300 drop-shadow-md"
+              style={{ filter: `drop-shadow(0 0 10px ${palettes.glow})` }}
+              fill="none"
+              stroke={palettes.primary}
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z" fill="rgba(255,255,255,0.85)" />
+              <circle cx="12" cy="12" r="2" fill={palettes.secondary} />
+            </svg>
+            <span className="absolute -bottom-1 w-6 h-1 rounded-full bg-amber-400/80 blur-xs animate-pulse" />
+          </div>
+        )}
+
+        {variant === "sustainability" && (
+          <div className="relative w-28 h-28 flex items-center justify-center">
+            <div
+              className="absolute inset-0 rounded-full border border-emerald-400/40 animate-spin"
+              style={{ animationDuration: "14s" }}
+            />
+            <div
+              className="absolute inset-0 rounded-full border border-dashed border-cyan-400/50 animate-spin"
+              style={{ animationDuration: "20s", animationDirection: "reverse" }}
+            />
+            <div
+              className="absolute inset-3 rounded-full border border-emerald-500/30"
+              style={{ transform: "rotateX(60deg)" }}
+            />
+            <div
+              className="absolute inset-3 rounded-full border border-cyan-500/30"
+              style={{ transform: "rotateY(60deg)" }}
+            />
+            <div
+              className="relative w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-transform duration-300"
+              style={{
+                background: "linear-gradient(135deg, #10b981, #06b6d4)",
+                boxShadow: `0 0 20px ${palettes.glow}`,
+              }}
+            >
+              <div className="w-4 h-4 rounded-full bg-white/90 animate-ping opacity-75" />
+              <div className="absolute w-2 h-2 rounded-full bg-white" />
+            </div>
+          </div>
+        )}
+
+        {variant === "contact" && (
+          <div className="relative w-28 h-28 flex items-center justify-center">
+            <div
+              className="absolute inset-0 rounded-full border border-dashed animate-spin"
+              style={{
+                borderColor: palettes.primary,
+                opacity: 0.6,
+                animationDuration: "16s",
+              }}
+            />
+            <div
+              className="absolute inset-3 rounded-full border border-cyan-400/40 animate-spin"
+              style={{
+                animationDuration: "12s",
+                animationDirection: "reverse",
+              }}
+            />
+            <div
+              className="absolute w-24 h-12 rounded-full border border-violet-400/60"
+              style={{ transform: "rotate(35deg)" }}
+            />
+            <div
+              className="absolute w-24 h-12 rounded-full border border-cyan-400/50"
+              style={{ transform: "rotate(-35deg)" }}
+            />
+            <div
+              className="relative w-9 h-9 rounded-full flex items-center justify-center"
+              style={{
+                background: "linear-gradient(135deg, #8b5cf6, #00a9d6)",
+                boxShadow: `0 0 22px ${palettes.glow}`,
+              }}
+            >
+              <div className="w-3.5 h-3.5 rounded-full bg-white animate-pulse" />
+            </div>
+          </div>
+        )}
+
+        {variant === "network" && (
+          <div className="relative w-28 h-28 flex items-center justify-center">
+            <div
+              className="absolute inset-0 rounded-full border border-dashed animate-spin"
+              style={{
+                borderColor: palettes.primary,
+                opacity: 0.5,
+                animationDuration: "20s",
+              }}
+            />
+            <div
+              className="absolute inset-2 rounded-full border border-blue-400/40 animate-spin"
+              style={{
+                animationDuration: "12s",
+                animationDirection: "reverse",
+              }}
+            >
+              <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-blue-500 shadow-sm" />
+              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-purple-500 shadow-sm" />
+            </div>
+            <div
+              className="relative w-10 h-10 rotate-45 border border-blue-400/80 flex items-center justify-center"
+              style={{
+                background: "linear-gradient(135deg, rgba(37,99,235,0.15), rgba(124,58,237,0.2))",
+                boxShadow: `0 0 18px ${palettes.glow}`,
+              }}
+            >
+              <div
+                className="w-4 h-4 -rotate-45 rounded-full"
+                style={{
+                  background: "linear-gradient(135deg, #2563eb, #7c3aed)",
+                  boxShadow: "0 0 10px rgba(124,58,237,0.6)",
+                }}
+              />
+            </div>
+          </div>
+        )}
+
+        <div
+          className="absolute -bottom-5 px-2 py-0.5 rounded text-[10px] tracking-wider uppercase font-mono font-bold"
+          style={{
+            color: palettes.primary,
+            background: "rgba(255, 255, 255, 0.8)",
+            border: `1px solid ${palettes.primary}33`,
+            boxShadow: "0 2px 6px rgba(0,0,0,0.04)",
+          }}
+        >
+          {palettes.label}
+        </div>
+      </div>
+    </div>
   );
 }
