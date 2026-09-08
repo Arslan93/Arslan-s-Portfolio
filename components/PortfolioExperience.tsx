@@ -311,15 +311,15 @@ export default function PortfolioExperience() {
         .to(".scroll-indicator", { autoAlpha: 0, duration: 0.06, ease: "power1.out" }, 0.02)
         .fromTo(
           ".scroll-stage",
-          { rotateX: 8, rotateY: -22, scale: 0.82, z: -140 },
-          { rotateX: -10, rotateY: 22, scale: 1.08, z: 90, duration: 1 },
+          { y: -190, rotateX: 16, rotateY: -26, scale: 0.84, z: -120 },
+          { y: 190, rotateX: -16, rotateY: 26, scale: 1.08, z: 90, duration: 1, ease: "none" },
           0,
         )
         .fromTo(".hero-canvas", { scale: 1.02 }, { scale: 1.14, duration: 1 }, 0)
-        .fromTo(".scroll-ring.one", { rotateZ: 0 }, { rotateZ: 250, duration: 1 }, 0)
-        .fromTo(".scroll-ring.two", { rotateZ: 70 }, { rotateZ: -190, duration: 1 }, 0)
-        .fromTo(".scroll-ring.three", { rotateZ: -50 }, { rotateZ: 160, duration: 1 }, 0)
-        .fromTo(".scroll-core", { rotateY: 0, rotateX: 0 }, { rotateY: 260, rotateX: 120, duration: 1 }, 0)
+        .fromTo(".scroll-ring.one", { rotateZ: 0 }, { rotateZ: 260, duration: 1 }, 0)
+        .fromTo(".scroll-ring.two", { rotateZ: 70 }, { rotateZ: -200, duration: 1 }, 0)
+        .fromTo(".scroll-ring.three", { rotateZ: -50 }, { rotateZ: 170, duration: 1 }, 0)
+        .fromTo(".scroll-core", { rotateY: 0, rotateX: 0, rotateZ: -10 }, { rotateY: 360, rotateX: 160, rotateZ: 20, duration: 1, ease: "none" }, 0)
         .fromTo(
           ".scroll-orbit-dot",
           { rotate: 0, transformOrigin: "50% 50%" },

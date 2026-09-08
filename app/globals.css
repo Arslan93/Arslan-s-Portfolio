@@ -532,8 +532,9 @@ button {
   position: absolute;
   inset: 0;
   z-index: 2;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(238, 248, 255, 0.24) 45%, rgba(255, 255, 255, 0.62) 100%);
   pointer-events: none;
@@ -569,8 +570,9 @@ button {
 
 .scroll-stage {
   position: relative;
-  left: min(18vw, 230px);
-  width: min(54vw, 620px);
+  left: 0;
+  margin: 0 auto;
+  width: min(54vw, 560px);
   aspect-ratio: 1;
   transform-style: preserve-3d;
   will-change: transform;
@@ -1395,8 +1397,9 @@ button {
   }
 
   .scroll-stage {
-    width: min(76vw, 520px);
-    left: min(12vw, 110px);
+    width: min(76vw, 500px);
+    left: 0;
+    margin: 0 auto;
   }
 
   .cinema-panel h2 {
