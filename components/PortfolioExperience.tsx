@@ -116,22 +116,28 @@ const achievements = [
 
 const scrollScenes = [
   {
-    label: "01 / Identity",
+    label: "01 / Architecture",
     title: "A 3D portfolio that opens like a product demo.",
     copy: "The hero scene rotates, scales, and sharpens as you scroll, so the first impression feels alive instead of static.",
     stat: "3D",
+    step: "01 / 03",
+    tags: ["Three.js & R3F", "Interactive 3D", "GPU Acceleration"],
   },
   {
     label: "02 / Systems",
     title: "AI, automation, and full-stack work move in one flow.",
     copy: "Each scroll section reveals a different layer: skills, product thinking, hackathon execution, and practical engineering.",
     stat: "AI",
+    step: "02 / 03",
+    tags: ["Agentic AI", "Full-Stack Workflows", "Production APIs"],
   },
   {
-    label: "03 / Proof",
+    label: "03 / Velocity",
     title: "Projects land as cinematic case-study cards.",
     copy: "The motion is reversible by design: scroll down to unfold the experience, scroll back up to rewind it.",
     stat: "REV",
+    step: "03 / 03",
+    tags: ["Hackathon Finalist", "Shippoz Intern", "Fast Prototyping"],
   },
 ];
 
@@ -307,46 +313,49 @@ export default function PortfolioExperience() {
       });
 
       journey
-        .to(".hero-copy", { autoAlpha: 0, y: -60, duration: 0.12, ease: "power2.inOut" }, 0.02)
-        .to(".scroll-indicator", { autoAlpha: 0, duration: 0.06, ease: "power1.out" }, 0.02)
+        .to(".hero-copy", { autoAlpha: 0, y: -45, duration: 0.08, ease: "power2.inOut" }, 0.01)
+        .to(".scroll-indicator", { autoAlpha: 0, duration: 0.04, ease: "power1.out" }, 0.01)
         .fromTo(
           ".scroll-stage",
-          { y: 0, rotateX: 10, rotateY: -28, scale: 0.88, z: -80 },
-          { y: 0, rotateX: -10, rotateY: 28, scale: 1.06, z: 80, duration: 1, ease: "none" },
+          { rotateX: 8, rotateY: -22, scale: 0.85, z: -120 },
+          { rotateX: -10, rotateY: 22, scale: 1.08, z: 90, duration: 1 },
           0,
         )
         .fromTo(".hero-canvas", { scale: 1.02 }, { scale: 1.14, duration: 1 }, 0)
         .fromTo(".scroll-ring.one", { rotateZ: 0 }, { rotateZ: 260, duration: 1 }, 0)
         .fromTo(".scroll-ring.two", { rotateZ: 70 }, { rotateZ: -200, duration: 1 }, 0)
         .fromTo(".scroll-ring.three", { rotateZ: -50 }, { rotateZ: 170, duration: 1 }, 0)
-        .fromTo(".scroll-core", { rotateY: 0, rotateX: 0, rotateZ: 0 }, { rotateY: 360, rotateX: 180, rotateZ: 45, duration: 1, ease: "none" }, 0)
+        .fromTo(".scroll-core", { rotateY: 0, rotateX: 0, rotateZ: 0 }, { rotateY: 280, rotateX: 130, duration: 1 }, 0)
         .fromTo(
           ".scroll-orbit-dot",
           { rotate: 0, transformOrigin: "50% 50%" },
           { rotate: 360, stagger: 0.04, duration: 1 },
           0,
         )
+        // Panel 1: smoothly enters right after hero starts fading, stays prominent
         .fromTo(
           ".cinema-panel-1",
-          { autoAlpha: 0, y: 50, scale: 0.95 },
-          { autoAlpha: 1, y: 0, scale: 1, duration: 0.08, ease: "power2.out" },
-          0.18,
+          { autoAlpha: 0, y: 40, scale: 0.96 },
+          { autoAlpha: 1, y: 0, scale: 1, duration: 0.07, ease: "power2.out" },
+          0.06,
         )
-        .to(".cinema-panel-1", { autoAlpha: 0, y: -50, scale: 0.95, duration: 0.08, ease: "power2.in" }, 0.38)
+        .to(".cinema-panel-1", { autoAlpha: 0, y: -40, scale: 0.96, duration: 0.06, ease: "power2.in" }, 0.35)
+        // Panel 2: seamlessly enters as Panel 1 fades out (no empty gap)
         .fromTo(
           ".cinema-panel-2",
-          { autoAlpha: 0, y: 50, scale: 0.95 },
-          { autoAlpha: 1, y: 0, scale: 1, duration: 0.08, ease: "power2.out" },
-          0.46,
+          { autoAlpha: 0, y: 40, scale: 0.96 },
+          { autoAlpha: 1, y: 0, scale: 1, duration: 0.07, ease: "power2.out" },
+          0.36,
         )
-        .to(".cinema-panel-2", { autoAlpha: 0, y: -50, scale: 0.95, duration: 0.08, ease: "power2.in" }, 0.66)
+        .to(".cinema-panel-2", { autoAlpha: 0, y: -40, scale: 0.96, duration: 0.06, ease: "power2.in" }, 0.65)
+        // Panel 3: seamlessly enters as Panel 2 fades out (no empty gap)
         .fromTo(
           ".cinema-panel-3",
-          { autoAlpha: 0, y: 50, scale: 0.95 },
-          { autoAlpha: 1, y: 0, scale: 1, duration: 0.08, ease: "power2.out" },
-          0.74,
+          { autoAlpha: 0, y: 40, scale: 0.96 },
+          { autoAlpha: 1, y: 0, scale: 1, duration: 0.07, ease: "power2.out" },
+          0.66,
         )
-        .to(".cinema-panel-3", { autoAlpha: 0, y: -50, scale: 0.95, duration: 0.08, ease: "power2.in" }, 0.92);
+        .to(".cinema-panel-3", { autoAlpha: 0, y: -40, scale: 0.96, duration: 0.06, ease: "power2.in" }, 0.95);
 
       gsap.utils.toArray<HTMLElement>(".project-card").forEach((card) => {
         gsap.fromTo(
@@ -500,12 +509,26 @@ export default function PortfolioExperience() {
           <div className="cinema-stage-panels">
             {scrollScenes.map((scene, index) => (
               <article className={`cinema-panel cinema-panel-${index + 1}`} key={scene.label}>
-                <span className="cinema-label">{scene.label}</span>
+                <div className="cinema-panel-header">
+                  <span className="cinema-label">{scene.label}</span>
+                  <span className="cinema-step-pill">{scene.step}</span>
+                </div>
                 <h2>{scene.title}</h2>
                 <p>{scene.copy}</p>
+                <div className="cinema-tags">
+                  {scene.tags.map((tag) => (
+                    <span className="cinema-tag" key={tag}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
                 <span className="cinema-stat">{scene.stat}</span>
               </article>
             ))}
+          </div>
+          <div className="scroll-hud" aria-hidden="true">
+            <div className="hud-line"><span className="hud-dot" /> SYSTEM CORE // ONLINE</div>
+            <div className="hud-coords">3D_SPACE // SCROLL_SYNCHRONIZED</div>
           </div>
           <button
             aria-label="Scroll through 3D portfolio story"
