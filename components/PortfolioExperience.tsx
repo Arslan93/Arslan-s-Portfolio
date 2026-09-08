@@ -378,44 +378,20 @@ export default function PortfolioExperience() {
           0.36,
         )
         .to(".cinema-panel-2", { autoAlpha: 0, y: -40, scale: 0.96, duration: 0.06, ease: "power2.in" }, 0.65)
-        // Panel 3: seamlessly enters as Panel 2 fades out (no empty gap)
+        // Panel 3: seamlessly enters as Panel 2 departs, stays prominent all the way to the end (NO blank space)
         .fromTo(
           ".cinema-panel-3",
           { autoAlpha: 0, y: 40, scale: 0.96 },
           { autoAlpha: 1, y: 0, scale: 1, duration: 0.07, ease: "power2.out" },
           0.66,
         )
-        .to(".cinema-panel-3", { autoAlpha: 0, y: -40, scale: 0.96, duration: 0.06, ease: "power2.in" }, 0.90)
-        // High-tech cinematic outro: 3D cube, satellites, top rail, and canvas warp out cleanly
-        .to(
-          ".scroll-stage",
-          {
-            autoAlpha: 0,
-            scale: 1.25,
-            z: 220,
-            duration: 0.1,
-            ease: "power2.in",
-          },
-          0.88,
-        )
-        .to(
-          [".scroll-satellites", ".scroll-hud", ".cinema-top-rail"],
-          {
-            autoAlpha: 0,
-            y: -25,
-            duration: 0.08,
-            ease: "power2.in",
-          },
-          0.88,
-        )
-        .to(".hero-canvas", { autoAlpha: 0, scale: 1.2, duration: 0.1 }, 0.88)
-        .to(".cinema-background", { autoAlpha: 0, duration: 0.1 }, 0.90);
+        .to(".cinema-panel-3", { autoAlpha: 0, y: -30, scale: 0.97, duration: 0.04, ease: "power2.in" }, 0.96);
 
-      // Dedicated cinematic entrance animation for "Builder energy" About section
+      // Dramatic Cinematic Entrance for "Builder energy" About section
       const aboutTl = gsap.timeline({
         scrollTrigger: {
           trigger: "#about",
-          start: "top 78%",
+          start: "top 88%",
           toggleActions: "play none none reverse",
         },
       });
@@ -423,50 +399,90 @@ export default function PortfolioExperience() {
       aboutTl
         .fromTo(
           ".about-transition-marker",
-          { autoAlpha: 0, scaleX: 0.75 },
-          { autoAlpha: 1, scaleX: 1, duration: 0.6, ease: "power3.out" },
+          { autoAlpha: 0, scaleX: 0.6 },
+          { autoAlpha: 1, scaleX: 1, duration: 0.7, ease: "power3.out" },
         )
         .fromTo(
           ".about-kicker",
-          { autoAlpha: 0, y: -18, scale: 0.9 },
-          { autoAlpha: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.7)" },
-          "-=0.3",
+          { autoAlpha: 0, y: -25, scale: 0.85 },
+          { autoAlpha: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(2)" },
+          "-=0.4",
         )
         .fromTo(
-          ".about-title .title-reveal",
-          { autoAlpha: 0, y: 32, filter: "blur(6px)" },
-          { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.6, ease: "power3.out" },
-          "-=0.25",
-        )
-        .fromTo(
-          ".about-title .title-gradient",
-          { autoAlpha: 0, y: 32, filter: "blur(6px)", scale: 0.96 },
-          { autoAlpha: 1, y: 0, filter: "blur(0px)", scale: 1, duration: 0.6, ease: "power3.out" },
-          "-=0.45",
-        )
-        .fromTo(
-          ".about-copy-lead",
-          { autoAlpha: 0, y: 20 },
-          { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out" },
+          ".about-title",
+          {
+            autoAlpha: 0,
+            y: 55,
+            rotateX: 22,
+            filter: "blur(10px)",
+            transformPerspective: 800,
+          },
+          {
+            autoAlpha: 1,
+            y: 0,
+            rotateX: 0,
+            filter: "blur(0px)",
+            duration: 0.85,
+            ease: "power4.out",
+          },
           "-=0.35",
         )
         .fromTo(
+          ".about-copy-lead",
+          { autoAlpha: 0, y: 25 },
+          { autoAlpha: 1, y: 0, duration: 0.6, ease: "power2.out" },
+          "-=0.5",
+        )
+        .fromTo(
           ".about-main-panel",
-          { autoAlpha: 0, x: -40, scale: 0.97 },
-          { autoAlpha: 1, x: 0, scale: 1, duration: 0.7, ease: "power3.out" },
-          "-=0.3",
+          {
+            autoAlpha: 0,
+            x: -60,
+            rotateY: -8,
+            scale: 0.95,
+            transformPerspective: 1000,
+          },
+          {
+            autoAlpha: 1,
+            x: 0,
+            rotateY: 0,
+            scale: 1,
+            duration: 0.85,
+            ease: "power3.out",
+          },
+          "-=0.4",
         )
         .fromTo(
           ".stat-card",
-          { autoAlpha: 0, y: 28, scale: 0.9 },
-          { autoAlpha: 1, y: 0, scale: 1, stagger: 0.1, duration: 0.55, ease: "back.out(1.5)" },
-          "-=0.45",
+          { autoAlpha: 0, y: 35, scale: 0.85 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            scale: 1,
+            stagger: 0.12,
+            duration: 0.65,
+            ease: "back.out(1.8)",
+          },
+          "-=0.5",
         )
         .fromTo(
           ".about-visual",
-          { autoAlpha: 0, x: 40, rotateY: 10, scale: 0.95 },
-          { autoAlpha: 1, x: 0, rotateY: 0, scale: 1, duration: 0.75, ease: "power3.out" },
-          "-=0.55",
+          {
+            autoAlpha: 0,
+            x: 60,
+            rotateY: 12,
+            scale: 0.94,
+            transformPerspective: 1000,
+          },
+          {
+            autoAlpha: 1,
+            x: 0,
+            rotateY: 0,
+            scale: 1,
+            duration: 0.9,
+            ease: "power3.out",
+          },
+          "-=0.65",
         );
 
       gsap.utils.toArray<HTMLElement>(".project-card").forEach((card) => {
