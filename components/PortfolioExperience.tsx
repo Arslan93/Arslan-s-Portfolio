@@ -117,27 +117,57 @@ const achievements = [
 const scrollScenes = [
   {
     label: "01 / Architecture",
-    title: "A 3D portfolio that opens like a product demo.",
-    copy: "The hero scene rotates, scales, and sharpens as you scroll, so the first impression feels alive instead of static.",
+    subtitle: "VISUAL COMPUTING // 3D WEBGL",
+    title: "A 3D portfolio engineered like a high-performance product demo.",
+    copy: "Interactive WebGL shaders, GPU-accelerated meshes, and fluid scroll-linked physics that respond in real time.",
     stat: "3D",
-    step: "01 / 03",
-    tags: ["Three.js & R3F", "Interactive 3D", "GPU Acceleration"],
+    step: "STAGE 01 / 03",
+    metrics: [
+      { val: "60 FPS", label: "RENDER RATE" },
+      { val: "Three.js", label: "3D RUNTIME" },
+      { val: "Zero-Lag", label: "GPU PIPELINE" },
+    ],
+    logs: [
+      "INITIALIZING_3D_CORE: OK [900 PARTICLES]",
+      "GPU_ACCELERATION: ACTIVE // R3F POSTPROCESSING",
+    ],
+    tags: ["Three.js & R3F", "GLSL Shaders", "Interactive Physics", "WebGL 2.0"],
   },
   {
     label: "02 / Systems",
-    title: "AI, automation, and full-stack work move in one flow.",
-    copy: "Each scroll section reveals a different layer: skills, product thinking, hackathon execution, and practical engineering.",
+    subtitle: "AI & AUTOMATION // FULL-STACK",
+    title: "AI, automation, and full-stack work move in one unified flow.",
+    copy: "Building agentic workflows, multi-modal vision systems, and robust backend APIs that handle complex enterprise tasks.",
     stat: "AI",
-    step: "02 / 03",
-    tags: ["Agentic AI", "Full-Stack Workflows", "Production APIs"],
+    step: "STAGE 02 / 03",
+    metrics: [
+      { val: "Multi-Agent", label: "INTELLIGENCE" },
+      { val: "< 140ms", label: "API LATENCY" },
+      { val: "Full-Stack", label: "REACT + PYTHON" },
+    ],
+    logs: [
+      "SERA_AI_AGENT: RUNNING // WORKFLOWS ATTACHED",
+      "AUTOMATED_PIPELINES: ONLINE // FASTAPI + MONGO",
+    ],
+    tags: ["Agentic AI", "SERA Assistant", "FastAPI / Node", "Automation"],
   },
   {
     label: "03 / Velocity",
-    title: "Projects land as cinematic case-study cards.",
-    copy: "The motion is reversible by design: scroll down to unfold the experience, scroll back up to rewind it.",
+    subtitle: "HACKATHONS & IMPACT // PRODUCTION",
+    title: "Tested prototypes that graduate into production-grade systems.",
+    copy: "From national hackathon stages to client-facing sprints. DeepGuard inspection, Shippoz e-commerce, and high-impact shipping.",
     stat: "REV",
-    step: "03 / 03",
-    tags: ["Hackathon Finalist", "Shippoz Intern", "Fast Prototyping"],
+    step: "STAGE 03 / 03",
+    metrics: [
+      { val: "IIM Finalist", label: "DEEPGUARD HACKATHON" },
+      { val: "Runner-Up", label: "SAGE HACKATHON" },
+      { val: "AI Intern", label: "SHIPPOZ E-COMMERCE" },
+    ],
+    logs: [
+      "DEEPGUARD_INSPECTION_SYSTEM: SHIPPED & TESTED",
+      "NATIONAL_HACKATHONS: 2x PODIUM FINISHES",
+    ],
+    tags: ["National Finalist", "Shippoz Intern", "DeepGuard AI", "Client Sprints"],
   },
 ];
 
@@ -426,8 +456,47 @@ export default function PortfolioExperience() {
               </Suspense>
             )}
           </div>
+          {/* Top Mission Overview & Stage Progression Rail */}
+          <div className="cinema-top-rail" aria-hidden="true">
+            <div className="rail-badge">
+              <span className="rail-pulse" />
+              <span>SYSTEM CHRONO // SCROLL EXPLORATION</span>
+            </div>
+            <div className="rail-steps">
+              <div className="rail-step">
+                <span className="rail-step-num">01</span>
+                <span className="rail-step-text">Architecture</span>
+              </div>
+              <span className="rail-step-divider" />
+              <div className="rail-step">
+                <span className="rail-step-num">02</span>
+                <span className="rail-step-text">AI Systems</span>
+              </div>
+              <span className="rail-step-divider" />
+              <div className="rail-step">
+                <span className="rail-step-num">03</span>
+                <span className="rail-step-text">Shipped Impact</span>
+              </div>
+            </div>
+          </div>
+
           <div className="cinema-background" aria-hidden="true">
             <span className="scanline" />
+            {/* Holographic orbital satellites surrounding the 3D core */}
+            <div className="scroll-satellites" aria-hidden="true">
+              <div className="satellite sat-1">
+                <span className="sat-pulse cyan" />
+                <span className="sat-text">NEURAL CORE // ACTIVE</span>
+              </div>
+              <div className="satellite sat-2">
+                <span className="sat-pulse purple" />
+                <span className="sat-text">AGENTIC RUNTIME // v2.4</span>
+              </div>
+              <div className="satellite sat-3">
+                <span className="sat-pulse amber" />
+                <span className="sat-text">60 FPS // R3F PIPELINE</span>
+              </div>
+            </div>
             <div className="scroll-stage">
               <span className="scroll-ring one" />
               <span className="scroll-ring two" />
@@ -510,11 +579,44 @@ export default function PortfolioExperience() {
             {scrollScenes.map((scene, index) => (
               <article className={`cinema-panel cinema-panel-${index + 1}`} key={scene.label}>
                 <div className="cinema-panel-header">
-                  <span className="cinema-label">{scene.label}</span>
+                  <div className="cinema-label-group">
+                    <span className="cinema-label">{scene.label}</span>
+                    <span className="cinema-sub-label">{scene.subtitle}</span>
+                  </div>
                   <span className="cinema-step-pill">{scene.step}</span>
                 </div>
+
                 <h2>{scene.title}</h2>
                 <p>{scene.copy}</p>
+
+                {/* Key Metrics Matrix */}
+                <div className="cinema-metrics-grid">
+                  {scene.metrics.map((metric) => (
+                    <div className="metric-chip" key={metric.label}>
+                      <span className="metric-val">{metric.val}</span>
+                      <span className="metric-label">{metric.label}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Live Cyber Diagnostic Terminal */}
+                <div className="cinema-terminal" aria-hidden="true">
+                  <div className="terminal-header">
+                    <span className="term-circle red" />
+                    <span className="term-circle yellow" />
+                    <span className="term-circle green" />
+                    <span className="terminal-title">telemetry_diagnostics.log</span>
+                  </div>
+                  <div className="terminal-body">
+                    {scene.logs.map((log) => (
+                      <div className="term-line" key={log}>
+                        <span className="term-prompt">&gt;</span> {log}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Tech Stack Tags */}
                 <div className="cinema-tags">
                   {scene.tags.map((tag) => (
                     <span className="cinema-tag" key={tag}>
@@ -522,6 +624,7 @@ export default function PortfolioExperience() {
                     </span>
                   ))}
                 </div>
+
                 <span className="cinema-stat">{scene.stat}</span>
               </article>
             ))}
