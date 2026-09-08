@@ -3,7 +3,7 @@
 import React, { useState, useRef, useCallback } from "react";
 
 type MiniGlyphSceneProps = {
-  variant?: "network" | "detector" | "aircraft" | "sustainability" | "contact";
+  variant?: "network" | "detector" | "aircraft" | "sustainability" | "contact" | "sera";
 };
 
 export default function MiniGlyphScene({ variant = "network" }: MiniGlyphSceneProps) {
@@ -57,6 +57,13 @@ export default function MiniGlyphScene({ variant = "network" }: MiniGlyphScenePr
       glow: "rgba(139, 92, 246, 0.45)",
       bg: "rgba(139, 92, 246, 0.05)",
       label: "DISPATCH",
+    },
+    sera: {
+      primary: "#7c3aed",
+      secondary: "#00a9d6",
+      glow: "rgba(124, 58, 237, 0.5)",
+      bg: "rgba(124, 58, 237, 0.06)",
+      label: "AI AGENT",
     },
   }[variant];
 
@@ -269,6 +276,49 @@ export default function MiniGlyphScene({ variant = "network" }: MiniGlyphScenePr
                   boxShadow: "0 0 10px rgba(124,58,237,0.6)",
                 }}
               />
+            </div>
+          </div>
+        )}
+
+        {variant === "sera" && (
+          <div className="relative w-28 h-28 flex items-center justify-center">
+            {/* Outer Voice Frequency Waveform Ring */}
+            <div
+              className="absolute inset-0 rounded-full border border-dashed border-violet-400/50 animate-spin"
+              style={{ animationDuration: "16s" }}
+            />
+            {/* Counter-rotating Neural Ring */}
+            <div
+              className="absolute inset-2 rounded-full border border-cyan-400/40 animate-spin"
+              style={{ animationDuration: "10s", animationDirection: "reverse" }}
+            />
+            {/* Pulsing Acoustic Resonance Wave */}
+            <div
+              className="absolute inset-4 rounded-full border border-violet-500/30 animate-pulse"
+            />
+            {/* AI State Orb Core */}
+            <div
+              className="relative w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition-transform duration-300"
+              style={{
+                background: "linear-gradient(135deg, #7c3aed, #06b6d4)",
+                boxShadow: "0 0 24px rgba(124, 58, 237, 0.6)",
+              }}
+            >
+              <div className="w-5 h-5 rounded-full bg-white/80 animate-ping opacity-60" />
+              <div className="absolute w-4 h-4 rounded-full bg-white shadow-sm flex items-center justify-center">
+                <div className="w-1.5 h-1.5 rounded-full bg-violet-600" />
+              </div>
+            </div>
+            {/* Voice Soundwave indicators */}
+            <div className="absolute -left-1 flex gap-0.5 items-center h-4">
+              <span className="w-0.5 h-2 bg-violet-400 rounded-full animate-pulse" />
+              <span className="w-0.5 h-3.5 bg-cyan-400 rounded-full animate-pulse" style={{ animationDelay: "150ms" }} />
+              <span className="w-0.5 h-1.5 bg-violet-400 rounded-full animate-pulse" style={{ animationDelay: "300ms" }} />
+            </div>
+            <div className="absolute -right-1 flex gap-0.5 items-center h-4">
+              <span className="w-0.5 h-1.5 bg-violet-400 rounded-full animate-pulse" style={{ animationDelay: "300ms" }} />
+              <span className="w-0.5 h-3.5 bg-cyan-400 rounded-full animate-pulse" style={{ animationDelay: "150ms" }} />
+              <span className="w-0.5 h-2 bg-violet-400 rounded-full animate-pulse" />
             </div>
           </div>
         )}

@@ -52,6 +52,19 @@ const skills = [
 
 const projects = [
   {
+    title: "SERA - Personal AI Desktop Companion",
+    badge: "Personal AI & Developer Command Center",
+    glyph: "sera" as const,
+    summary: "Modular personal AI desktop assistant and developer command center with voice and PC automation.",
+    points: [
+      "Architected autonomous agentic loop with Groq LLM fallback cascade and self-debugging engine.",
+      "Built modern React 18 dashboard with 3D radial dials, command palette, and real-time WebSockets.",
+      "Integrated hands-free 'Hey Sera' wake-word detection, Whisper STT, and Edge Neural TTS.",
+    ],
+    tech: ["Python", "FastAPI", "React 18", "Groq AI", "WebSockets", "Voice TTS/STT"],
+    github: "https://github.com/Arslan93/Sera-",
+  },
+  {
     title: "DeepGuard - AI Photo Detector",
     badge: "National Finalist, IIM Indore Hackathon",
     glyph: "detector" as const,
@@ -62,6 +75,7 @@ const projects = [
       "Designed the experience for rapid hackathon validation.",
     ],
     tech: ["React.js", "AI APIs", "Image Analysis", "Workflow UI"],
+    github: "https://github.com/Arslan93/DeepGuard-",
   },
   {
     title: "AeroInspect AI",
@@ -74,6 +88,7 @@ const projects = [
       "Focused on practical inspection-system usability.",
     ],
     tech: ["AI Inspection", "PDF Reports", "Dashboard", "Processing Flow"],
+    github: "https://github.com/Arslan93/AeroInspect-AI",
   },
   {
     title: "Sustainability Development System",
@@ -86,10 +101,12 @@ const projects = [
       "Designed visualizations for environmental decision support.",
     ],
     tech: ["APIs", "Realtime Data", "Visualization", "Dashboard"],
+    github: "https://github.com/Arslan93",
   },
 ];
 
 const achievements = [
+  "Creator - SERA: Personal AI Desktop & Coding Companion",
   "National Finalist - DeepGuard, IIM Indore Hackathon",
   "Runner-Up - Sustainability Development System, Sage University Hackathon",
   "Multiple national-level hackathon participations",
@@ -206,7 +223,7 @@ function CustomCursor() {
 function SceneBlock({
   variant,
 }: {
-  variant: "network" | "detector" | "aircraft" | "sustainability" | "contact";
+  variant: "network" | "detector" | "aircraft" | "sustainability" | "contact" | "sera";
 }) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -642,7 +659,7 @@ export default function PortfolioExperience() {
                     <MagneticButton
                       ariaLabel={`Open GitHub for ${project.title}`}
                       className="secondary"
-                      href="https://github.com/Arslan93"
+                      href={project.github || "https://github.com/Arslan93"}
                     >
                       <FaGithub size={16} />
                       GitHub
