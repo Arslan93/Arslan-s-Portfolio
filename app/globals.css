@@ -617,19 +617,19 @@ button {
 
 .sat-1 {
   top: 24%;
-  right: min(14vw, 170px);
+  right: min(8vw, 95px);
   animation: floatSlow 5s ease-in-out infinite;
 }
 
 .sat-2 {
   bottom: 22%;
-  right: min(30vw, 380px);
+  right: min(23vw, 290px);
   animation: floatSlow 6.5s ease-in-out infinite reverse;
 }
 
 .sat-3 {
   top: 60%;
-  right: min(6vw, 70px);
+  right: min(2vw, 25px);
   animation: floatSlow 7.5s ease-in-out infinite 1s;
 }
 
@@ -644,7 +644,7 @@ button {
 
 .scroll-stage {
   position: relative;
-  left: min(18vw, 230px);
+  left: min(26vw, 340px);
   width: min(54vw, 620px);
   aspect-ratio: 1;
   transform-style: preserve-3d;
@@ -1120,6 +1120,49 @@ button {
   margin-bottom: 2.4rem;
 }
 
+/* Transition Marker between Cinema and About */
+.about-transition-marker {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2.2rem;
+  width: 100%;
+}
+
+.marker-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.25), transparent);
+}
+
+.about-transition-marker .marker-line:last-child {
+  background: linear-gradient(270deg, rgba(37, 99, 235, 0.25), transparent);
+}
+
+.marker-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.06);
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  color: var(--blue);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.marker-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+  animation: pulse 1.8s infinite;
+}
+
 .section-kicker {
   display: inline-flex;
   min-height: 28px;
@@ -1137,6 +1180,75 @@ button {
   font-size: 3rem;
   line-height: 1.05;
   letter-spacing: 0;
+}
+
+.about-title {
+  font-size: 2.85rem;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  font-weight: 900;
+}
+
+.title-reveal {
+  display: inline-block;
+}
+
+.title-gradient {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--blue) 0%, var(--cyan) 50%, var(--violet) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.about-copy-lead {
+  margin: 1.1rem 0 0;
+  color: #475569;
+  font-size: 1.08rem;
+  line-height: 1.75;
+}
+
+.panel-tech-header {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 1.2rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid rgba(16, 24, 40, 0.08);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--blue);
+  letter-spacing: 0.05em;
+}
+
+.status-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+  animation: pulse 2s infinite;
+}
+
+.about-main-panel {
+  border-left: 4px solid var(--blue);
+  box-shadow: 0 24px 60px rgba(16, 24, 40, 0.08);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.about-main-panel:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 30px 70px rgba(37, 99, 235, 0.12);
+}
+
+.stat-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  border-color: rgba(37, 99, 235, 0.35);
+  box-shadow: 0 16px 36px rgba(37, 99, 235, 0.1);
 }
 
 .section-copy {

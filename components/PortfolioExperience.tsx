@@ -385,7 +385,89 @@ export default function PortfolioExperience() {
           { autoAlpha: 1, y: 0, scale: 1, duration: 0.07, ease: "power2.out" },
           0.66,
         )
-        .to(".cinema-panel-3", { autoAlpha: 0, y: -40, scale: 0.96, duration: 0.06, ease: "power2.in" }, 0.95);
+        .to(".cinema-panel-3", { autoAlpha: 0, y: -40, scale: 0.96, duration: 0.06, ease: "power2.in" }, 0.90)
+        // High-tech cinematic outro: 3D cube, satellites, top rail, and canvas warp out cleanly
+        .to(
+          ".scroll-stage",
+          {
+            autoAlpha: 0,
+            scale: 1.25,
+            z: 220,
+            duration: 0.1,
+            ease: "power2.in",
+          },
+          0.88,
+        )
+        .to(
+          [".scroll-satellites", ".scroll-hud", ".cinema-top-rail"],
+          {
+            autoAlpha: 0,
+            y: -25,
+            duration: 0.08,
+            ease: "power2.in",
+          },
+          0.88,
+        )
+        .to(".hero-canvas", { autoAlpha: 0, scale: 1.2, duration: 0.1 }, 0.88)
+        .to(".cinema-background", { autoAlpha: 0, duration: 0.1 }, 0.90);
+
+      // Dedicated cinematic entrance animation for "Builder energy" About section
+      const aboutTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#about",
+          start: "top 78%",
+          toggleActions: "play none none reverse",
+        },
+      });
+
+      aboutTl
+        .fromTo(
+          ".about-transition-marker",
+          { autoAlpha: 0, scaleX: 0.75 },
+          { autoAlpha: 1, scaleX: 1, duration: 0.6, ease: "power3.out" },
+        )
+        .fromTo(
+          ".about-kicker",
+          { autoAlpha: 0, y: -18, scale: 0.9 },
+          { autoAlpha: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.7)" },
+          "-=0.3",
+        )
+        .fromTo(
+          ".about-title .title-reveal",
+          { autoAlpha: 0, y: 32, filter: "blur(6px)" },
+          { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.6, ease: "power3.out" },
+          "-=0.25",
+        )
+        .fromTo(
+          ".about-title .title-gradient",
+          { autoAlpha: 0, y: 32, filter: "blur(6px)", scale: 0.96 },
+          { autoAlpha: 1, y: 0, filter: "blur(0px)", scale: 1, duration: 0.6, ease: "power3.out" },
+          "-=0.45",
+        )
+        .fromTo(
+          ".about-copy-lead",
+          { autoAlpha: 0, y: 20 },
+          { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out" },
+          "-=0.35",
+        )
+        .fromTo(
+          ".about-main-panel",
+          { autoAlpha: 0, x: -40, scale: 0.97 },
+          { autoAlpha: 1, x: 0, scale: 1, duration: 0.7, ease: "power3.out" },
+          "-=0.3",
+        )
+        .fromTo(
+          ".stat-card",
+          { autoAlpha: 0, y: 28, scale: 0.9 },
+          { autoAlpha: 1, y: 0, scale: 1, stagger: 0.1, duration: 0.55, ease: "back.out(1.5)" },
+          "-=0.45",
+        )
+        .fromTo(
+          ".about-visual",
+          { autoAlpha: 0, x: 40, rotateY: 10, scale: 0.95 },
+          { autoAlpha: 1, x: 0, rotateY: 0, scale: 1, duration: 0.75, ease: "power3.out" },
+          "-=0.55",
+        );
 
       gsap.utils.toArray<HTMLElement>(".project-card").forEach((card) => {
         gsap.fromTo(
@@ -644,19 +726,34 @@ export default function PortfolioExperience() {
         </div>
       </section>
 
-      <section className="section" id="about">
+      <section className="section about-section" id="about">
         <div className="section-inner">
-          <div className="section-header" data-reveal>
-            <span className="section-kicker">About / Summary</span>
-            <h2 className="section-title">Builder energy, grounded in practical AI systems.</h2>
-            <p className="section-copy">
+          <div className="about-transition-marker" aria-hidden="true">
+            <span className="marker-line" />
+            <span className="marker-badge">
+              <span className="marker-dot" /> SYSTEM_OVERVIEW // CORE_EXPERIENCE
+            </span>
+            <span className="marker-line" />
+          </div>
+
+          <div className="section-header about-header">
+            <span className="section-kicker about-kicker">About / Summary</span>
+            <h2 className="section-title about-title">
+              <span className="title-reveal">Builder energy, grounded in</span>{" "}
+              <span className="title-gradient">practical AI systems.</span>
+            </h2>
+            <p className="section-copy about-copy-lead">
               AI engineer and full-stack developer with a habit of turning fast prototypes into useful,
               polished workflows.
             </p>
           </div>
           <div className="about-grid">
-            <div>
-              <div className="glass-panel" data-reveal>
+            <div className="about-content-col">
+              <div className="glass-panel about-main-panel">
+                <div className="panel-tech-header">
+                  <span className="status-live-dot" />
+                  <span>BIOGRAPHY // FULL-STACK & AI SYSTEMS</span>
+                </div>
                 <p className="about-copy">
                   AI Engineer and Full-Stack Developer with experience building AI-powered applications,
                   inspection systems, and scalable web platforms using React.js, Node.js, MongoDB, and
@@ -674,21 +771,21 @@ export default function PortfolioExperience() {
                 </p>
               </div>
               <div className="stat-grid">
-                <div className="stat-card" data-reveal>
+                <div className="stat-card">
                   <span className="stat-value">2024-28</span>
                   <span className="stat-label">B.Tech CSE product-building track</span>
                 </div>
-                <div className="stat-card" data-reveal>
+                <div className="stat-card">
                   <span className="stat-value">2x</span>
                   <span className="stat-label">major hackathon recognition highlights</span>
                 </div>
-                <div className="stat-card" data-reveal>
+                <div className="stat-card">
                   <span className="stat-value">AI + Web</span>
                   <span className="stat-label">inspection, automation, dashboards, APIs</span>
                 </div>
               </div>
             </div>
-            <div className="about-visual glass-panel" data-reveal aria-hidden="true">
+            <div className="about-visual glass-panel" aria-hidden="true">
               <SceneBlock variant="network" />
             </div>
           </div>
