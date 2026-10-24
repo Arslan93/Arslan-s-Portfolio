@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Component, useEffect, useMemo, useRef, useState } from "react";
+import React, { Component, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import * as THREE from "three";
@@ -20,6 +20,8 @@ function isWebGLAvailable(): boolean {
     return false;
   }
 }
+
+const subscribeToWebGLCapability = () => () => undefined;
 
 // React Error Boundary for 3D Canvas
 class CanvasErrorBoundary extends Component<
@@ -79,11 +81,11 @@ function createSeededRandom(seed = 12345) {
   };
 }
 
-function ParticleField() {
+function ParticleField({ compact }: { compact: boolean }) {
   const pointsRef = useRef<THREE.Points>(null);
   const positions = useMemo(() => {
     const random = createSeededRandom(42);
-    const count = 900;
+    const count = compact ? 480 : 900;
     const buffer = new Float32Array(count * 3);
 
     for (let index = 0; index < count; index += 1) {
@@ -97,7 +99,7 @@ function ParticleField() {
     }
 
     return buffer;
-  }, []);
+  }, [compact]);
 
   useFrame((_, delta) => {
     if (!pointsRef.current) return;
@@ -122,12 +124,13 @@ function ParticleField() {
   );
 }
 
-function FracturedCore() {
+function FracturedCore({ compact }: { compact: boolean }) {
   const groupRef = useRef<THREE.Group>(null);
   const shards = useMemo(() => {
     const random = createSeededRandom(999);
-    return Array.from({ length: 24 }, (_, index) => {
-      const angle = (index / 24) * Math.PI * 2;
+    const shardCount = compact ? 16 : 24;
+    return Array.from({ length: shardCount }, (_, index) => {
+      const angle = (index / shardCount) * Math.PI * 2;
       const ring = index % 3;
       const radius = 1.45 + ring * 0.34 + random() * 0.32;
 
@@ -147,7 +150,7 @@ function FracturedCore() {
         scale: 0.13 + random() * 0.24,
       };
     });
-  }, []);
+  }, [compact]);
 
   useFrame((state, delta) => {
     if (!groupRef.current) return;
@@ -230,12 +233,12 @@ function FracturedCore() {
   );
 }
 
-function OrbitingNodes() {
+function OrbitingNodes({ compact }: { compact: boolean }) {
   const groupRef = useRef<THREE.Group>(null);
   const nodes = useMemo(
     () =>
-      Array.from({ length: 14 }, (_, index) => {
-        const angle = (index / 14) * Math.PI * 2;
+      Array.from({ length: compact ? 10 : 14 }, (_, index) => {
+        const angle = (index / (compact ? 10 : 14)) * Math.PI * 2;
         const radius = 2.8 + (index % 4) * 0.28;
 
         return {
@@ -248,7 +251,7 @@ function OrbitingNodes() {
           scale: 0.045 + (index % 3) * 0.018,
         };
       }),
-    [],
+    [compact],
   );
 
   useFrame((state, delta) => {
@@ -319,7 +322,7 @@ function HologramRails() {
   );
 }
 
-function HeroSceneContent() {
+function HeroSceneContent({ compact }: { compact: boolean }) {
   return (
     <>
       <color attach="background" args={["#f7fbff"]} />
@@ -327,28 +330,32 @@ function HeroSceneContent() {
       <pointLight color="#00a9d6" intensity={5.6} position={[4, 3, 4]} />
       <pointLight color="#6757e8" intensity={4.2} position={[-3, -1.8, 3]} />
       <pointLight color="#f59e0b" intensity={1.8} position={[1, -3, 2]} />
-      <ParticleField />
+      <ParticleField compact={compact} />
       <HologramRails />
-      <OrbitingNodes />
-      <FracturedCore />
-      <EffectComposer multisampling={0}>
-        <Bloom
-          intensity={0.5}
-          luminanceSmoothing={0.3}
-          luminanceThreshold={0.25}
-          mipmapBlur
-        />
-      </EffectComposer>
+      <OrbitingNodes compact={compact} />
+      <FracturedCore compact={compact} />
+      {!compact && (
+        <EffectComposer multisampling={0}>
+          <Bloom
+            intensity={0.5}
+            luminanceSmoothing={0.3}
+            luminanceThreshold={0.25}
+            mipmapBlur
+          />
+        </EffectComposer>
+      )}
     </>
   );
 }
 
 export default function HeroCoreScene() {
-  const [supported] = useState<boolean>(() => {
-    if (typeof window === "undefined") return true;
-    return isWebGLAvailable();
-  });
+  const supported = useSyncExternalStore(
+    subscribeToWebGLCapability,
+    isWebGLAvailable,
+    () => true,
+  );
   const [isVisible, setIsVisible] = useState(true);
+  const [isCompact, setIsCompact] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Pause render loop when scrolled offscreen
@@ -366,6 +373,14 @@ export default function HeroCoreScene() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 768px), (pointer: coarse)");
+    const updateMode = () => setIsCompact(mediaQuery.matches);
+    updateMode();
+    mediaQuery.addEventListener("change", updateMode);
+    return () => mediaQuery.removeEventListener("change", updateMode);
+  }, []);
+
   if (supported === false) {
     return <HeroFallbackScene />;
   }
@@ -375,7 +390,7 @@ export default function HeroCoreScene() {
       <CanvasErrorBoundary fallback={<HeroFallbackScene />}>
         <Canvas
           camera={{ fov: 48, position: [0, 0, 7.2] }}
-          dpr={[1, typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 1.25) : 1]}
+          dpr={isCompact ? 1 : [1, typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 1.25) : 1]}
           frameloop={isVisible ? "always" : "never"}
           gl={{
             antialias: false,
@@ -391,7 +406,7 @@ export default function HeroCoreScene() {
             gl.domElement.addEventListener("webglcontextlost", handleContextLost, false);
           }}
         >
-          <HeroSceneContent />
+          <HeroSceneContent compact={isCompact} />
         </Canvas>
       </CanvasErrorBoundary>
     </div>

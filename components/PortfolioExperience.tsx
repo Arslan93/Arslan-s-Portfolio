@@ -16,6 +16,7 @@ import {
   GraduationCap,
   Layers,
   Mail,
+  Menu,
   MapPin,
   Phone,
   Rocket,
@@ -32,11 +33,27 @@ import { FaGithub, FaLinkedinIn } from "react-icons/fa6";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
-import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { motion, useMotionValue, useSpring } from "framer-motion";
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 const HeroCoreScene = lazy(() => import("./scenes/HeroCoreScene"));
 const MiniGlyphScene = lazy(() => import("./scenes/MiniGlyphScene"));
+
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeToReducedMotion(onStoreChange: () => void) {
+  const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
+  mediaQuery.addEventListener("change", onStoreChange);
+  return () => mediaQuery.removeEventListener("change", onStoreChange);
+}
+
+function usePrefersReducedMotion() {
+  return useSyncExternalStore(
+    subscribeToReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
+    () => false,
+  );
+}
 
 export interface ProjectCaseStudy {
   problem: string;
@@ -498,11 +515,11 @@ function MagneticButton({
   download?: boolean | string;
   target?: string;
   rel?: string;
-  onClick?: () => void;
+  onClick?: React.MouseEventHandler<HTMLButtonElement>;
   ariaLabel: string;
 }) {
   const ref = useRef<HTMLElement | null>(null);
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   const handlePointerMove = (event: React.PointerEvent<HTMLElement>) => {
     if (prefersReducedMotion || !ref.current) return;
@@ -553,7 +570,7 @@ function CustomCursor() {
   const x = useSpring(cursorX, { damping: 28, stiffness: 420, mass: 0.35 });
   const y = useSpring(cursorY, { damping: 28, stiffness: 420, mass: 0.35 });
   const [active, setActive] = useState(false);
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     if (prefersReducedMotion || window.matchMedia("(pointer: coarse)").matches) return;
@@ -594,7 +611,7 @@ function SceneBlock({
     | "vault"
     | "cleanvision";
 }) {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   if (prefersReducedMotion) {
     return <div className="glyph-fallback" aria-hidden="true" />;
@@ -610,11 +627,17 @@ function SceneBlock({
 export default function PortfolioExperience() {
   const pageRef = useRef<HTMLElement | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
-  const prefersReducedMotion = useReducedMotion();
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const mobileMenuRef = useRef<HTMLDivElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const modalCloseRef = useRef<HTMLButtonElement | null>(null);
+  const caseStudyTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
   const repeatedAchievements = useMemo(() => [...achievements, ...achievements], []);
 
   const [selectedCategory, setSelectedCategory] = useState<"all" | "featured" | "ai" | "fullstack" | "hackathon">("all");
   const [activeCaseStudy, setActiveCaseStudy] = useState<Project | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const filteredProjects = useMemo(() => {
@@ -640,16 +663,102 @@ export default function PortfolioExperience() {
     }
   };
 
+  const closeCaseStudy = useCallback(() => {
+    caseStudyTriggerRef.current?.focus({ preventScroll: true });
+    setActiveCaseStudy(null);
+  }, []);
+
+  const openCaseStudy = (project: Project, trigger: HTMLButtonElement) => {
+    caseStudyTriggerRef.current = trigger;
+    setActiveCaseStudy(project);
+  };
+
   useEffect(() => {
     if (!activeCaseStudy) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const trigger = caseStudyTriggerRef.current;
+    document.body.style.overflow = "hidden";
+    window.requestAnimationFrame(() => modalCloseRef.current?.focus());
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setActiveCaseStudy(null);
+        closeCaseStudy();
+        return;
+      }
+
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        const first = focusable[0];
+        const last = focusable.at(-1);
+
+        if (!first || !last) return;
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeCaseStudy]);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+      window.requestAnimationFrame(() => {
+        if (trigger?.isConnected) trigger.focus();
+      });
+    };
+  }, [activeCaseStudy, closeCaseStudy]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    mobileMenuRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
+
+    const closeMenu = () => setMobileMenuOpen(false);
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeMenu();
+        menuButtonRef.current?.focus();
+        return;
+      }
+
+      if (event.key === "Tab" && mobileMenuRef.current && menuButtonRef.current) {
+        const links = Array.from(mobileMenuRef.current.querySelectorAll<HTMLAnchorElement>("a"));
+        const first = menuButtonRef.current;
+        const last = links.at(-1);
+
+        if (!last) return;
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    const mediaQuery = window.matchMedia("(min-width: 769px)");
+    const handleBreakpointChange = (event: MediaQueryListEvent) => {
+      if (event.matches) closeMenu();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    mediaQuery.addEventListener("change", handleBreakpointChange);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+      mediaQuery.removeEventListener("change", handleBreakpointChange);
+    };
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (prefersReducedMotion) return;
@@ -671,6 +780,7 @@ export default function PortfolioExperience() {
 
     gsap.ticker.add(ticker);
     gsap.ticker.lagSmoothing(0);
+    const isNarrowViewport = window.matchMedia("(max-width: 768px)").matches;
 
     const context = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
@@ -844,7 +954,8 @@ export default function PortfolioExperience() {
           ".about-main-panel",
           {
             autoAlpha: 0,
-            x: -60,
+            x: isNarrowViewport ? 0 : -60,
+            y: isNarrowViewport ? 32 : 0,
             rotateY: -8,
             scale: 0.95,
             transformPerspective: 1000,
@@ -852,6 +963,7 @@ export default function PortfolioExperience() {
           {
             autoAlpha: 1,
             x: 0,
+            y: 0,
             rotateY: 0,
             scale: 1,
             duration: 0.85,
@@ -876,7 +988,8 @@ export default function PortfolioExperience() {
           ".about-visual",
           {
             autoAlpha: 0,
-            x: 60,
+            x: isNarrowViewport ? 0 : 60,
+            y: isNarrowViewport ? 32 : 0,
             rotateY: 12,
             scale: 0.94,
             transformPerspective: 1000,
@@ -884,6 +997,7 @@ export default function PortfolioExperience() {
           {
             autoAlpha: 1,
             x: 0,
+            y: 0,
             rotateY: 0,
             scale: 1,
             duration: 0.9,
@@ -919,9 +1033,11 @@ export default function PortfolioExperience() {
   }, [prefersReducedMotion]);
 
   const scrollTo = (selector: string) => {
+    setMobileMenuOpen(false);
     if (lenisRef.current) {
       lenisRef.current.scrollTo(selector, {
         duration: prefersReducedMotion ? 0.001 : 1.2,
+        offset: selector === "#top" ? 0 : -84,
       });
     } else {
       document
@@ -952,7 +1068,22 @@ export default function PortfolioExperience() {
             <span className="brand-role">AI Engineer & Full-Stack Developer</span>
           </span>
         </a>
-        <div className="nav-links">
+        <button
+          ref={menuButtonRef}
+          type="button"
+          className="nav-menu-toggle"
+          aria-controls="primary-nav-links"
+          aria-expanded={mobileMenuOpen}
+          aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          onClick={() => setMobileMenuOpen((open) => !open)}
+        >
+          {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
+        </button>
+        <div
+          ref={mobileMenuRef}
+          id="primary-nav-links"
+          className={`nav-links ${mobileMenuOpen ? "is-open" : ""}`}
+        >
           <a
             href="#projects"
             onClick={(e) => {
@@ -972,7 +1103,6 @@ export default function PortfolioExperience() {
             Skills
           </a>
           <a
-            className="nav-link-exp"
             href="#experience"
             onClick={(e) => {
               e.preventDefault();
@@ -992,6 +1122,17 @@ export default function PortfolioExperience() {
           </a>
         </div>
       </nav>
+      {mobileMenuOpen && (
+        <button
+          type="button"
+          className="nav-backdrop"
+          aria-label="Close navigation menu"
+          onClick={() => {
+            setMobileMenuOpen(false);
+            menuButtonRef.current?.focus();
+          }}
+        />
+      )}
 
       <section className="hero-section scroll-cinema" id="top" aria-label="Scroll animated 3D portfolio journey">
         <div className="cinema-sticky hero-sticky">
@@ -1430,7 +1571,7 @@ export default function PortfolioExperience() {
                     <MagneticButton
                       ariaLabel={`View detailed case study for ${project.title}`}
                       className={project.demoUrl ? "secondary" : "primary"}
-                      onClick={() => setActiveCaseStudy(project)}
+                      onClick={(event) => openCaseStudy(project, event.currentTarget)}
                     >
                       <BookOpen size={15} />
                       Case Study
@@ -1451,9 +1592,7 @@ export default function PortfolioExperience() {
                       <MagneticButton
                         ariaLabel={`Inquire about demo for ${project.title}`}
                         className="secondary"
-                        onClick={() => {
-                          setActiveCaseStudy(project);
-                        }}
+                        onClick={(event) => openCaseStudy(project, event.currentTarget)}
                       >
                         <ExternalLink size={15} />
                         Demo Info
@@ -1638,32 +1777,41 @@ export default function PortfolioExperience() {
       {activeCaseStudy && (
         <div
           className="modal-overlay"
-          onClick={() => setActiveCaseStudy(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-case-study-title"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeCaseStudy();
+          }}
         >
           <div
+            ref={dialogRef}
             className="case-study-dialog"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-case-study-title"
+            aria-describedby="modal-case-study-summary"
           >
-            <button
-              className="modal-close-btn"
-              onClick={() => setActiveCaseStudy(null)}
-              aria-label="Close case study dialog"
-              type="button"
-            >
-              <X size={20} />
-            </button>
+            <div className="case-study-topbar">
+              <span className="case-study-badge">
+                <Trophy size={14} />
+                {activeCaseStudy.badge}
+              </span>
+              <button
+                ref={modalCloseRef}
+                className="modal-close-btn"
+                onClick={closeCaseStudy}
+                aria-label="Close case study dialog"
+                type="button"
+              >
+                <X size={20} />
+              </button>
+            </div>
 
-            <span className="case-study-badge">
-              <Trophy size={14} />
-              {activeCaseStudy.badge}
-            </span>
-            <h3 id="modal-case-study-title" className="case-study-title">
-              {activeCaseStudy.title}
-            </h3>
-            <p className="case-study-summary">{activeCaseStudy.summary}</p>
+            <div className="case-study-content">
+              <h3 id="modal-case-study-title" className="case-study-title">
+                {activeCaseStudy.title}
+              </h3>
+              <p id="modal-case-study-summary" className="case-study-summary">
+                {activeCaseStudy.summary}
+              </p>
 
             <div className="case-study-grid">
               <div className="case-study-card">
@@ -1763,7 +1911,7 @@ export default function PortfolioExperience() {
                   ariaLabel={`Discuss ${activeCaseStudy.title}`}
                   className={activeCaseStudy.demoUrl ? "secondary" : "primary"}
                   onClick={() => {
-                    setActiveCaseStudy(null);
+                    closeCaseStudy();
                     scrollTo("#contact");
                   }}
                 >
@@ -1771,6 +1919,7 @@ export default function PortfolioExperience() {
                   Discuss Project
                 </MagneticButton>
               </div>
+            </div>
             </div>
           </div>
         </div>
