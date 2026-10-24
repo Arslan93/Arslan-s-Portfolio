@@ -1,0 +1,5 @@
+# Robots.txt for Arslan Ali Mansoori Portfolio
+User-agent: *
+Allow: /
+
+Sitemap: https://arslanmansoori.netlify.app/sitemap.xml

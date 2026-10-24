@@ -3,7 +3,17 @@
 import React, { useState, useRef, useCallback } from "react";
 
 type MiniGlyphSceneProps = {
-  variant?: "network" | "detector" | "aircraft" | "sustainability" | "contact" | "sera";
+  variant?:
+    | "network"
+    | "detector"
+    | "aircraft"
+    | "sustainability"
+    | "contact"
+    | "sera"
+    | "lookmefy"
+    | "skillomate"
+    | "vault"
+    | "cleanvision";
 };
 
 export default function MiniGlyphScene({ variant = "network" }: MiniGlyphSceneProps) {
@@ -13,8 +23,8 @@ export default function MiniGlyphScene({ variant = "network" }: MiniGlyphScenePr
   const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 24;
-    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -24;
+    const x = Math.max(-20, Math.min(20, ((e.clientX - rect.left) / rect.width - 0.5) * 24));
+    const y = Math.max(-20, Math.min(20, ((e.clientY - rect.top) / rect.height - 0.5) * -24));
     setTilt({ x, y });
   }, []);
 
@@ -65,7 +75,41 @@ export default function MiniGlyphScene({ variant = "network" }: MiniGlyphScenePr
       bg: "rgba(124, 58, 237, 0.06)",
       label: "AI AGENT",
     },
-  }[variant];
+    lookmefy: {
+      primary: "#ec4899",
+      secondary: "#8b5cf6",
+      glow: "rgba(236, 72, 153, 0.45)",
+      bg: "rgba(236, 72, 153, 0.05)",
+      label: "LOOKMEFY",
+    },
+    skillomate: {
+      primary: "#0ea5e9",
+      secondary: "#6366f1",
+      glow: "rgba(14, 165, 233, 0.45)",
+      bg: "rgba(14, 165, 233, 0.05)",
+      label: "SKILLOMATE",
+    },
+    vault: {
+      primary: "#059669",
+      secondary: "#d97706",
+      glow: "rgba(5, 150, 105, 0.45)",
+      bg: "rgba(5, 150, 105, 0.05)",
+      label: "LAXVAULT",
+    },
+    cleanvision: {
+      primary: "#14b8a6",
+      secondary: "#3b82f6",
+      glow: "rgba(20, 184, 166, 0.45)",
+      bg: "rgba(20, 184, 166, 0.05)",
+      label: "CIVIC AI",
+    },
+  }[variant] ?? {
+    primary: "#2563eb",
+    secondary: "#7c3aed",
+    glow: "rgba(37, 99, 235, 0.45)",
+    bg: "rgba(37, 99, 235, 0.05)",
+    label: "SYSTEM",
+  };
 
   return (
     <div
@@ -319,6 +363,103 @@ export default function MiniGlyphScene({ variant = "network" }: MiniGlyphScenePr
               <span className="w-0.5 h-1.5 bg-violet-400 rounded-full animate-pulse" style={{ animationDelay: "300ms" }} />
               <span className="w-0.5 h-3.5 bg-cyan-400 rounded-full animate-pulse" style={{ animationDelay: "150ms" }} />
               <span className="w-0.5 h-2 bg-violet-400 rounded-full animate-pulse" />
+            </div>
+          </div>
+        )}
+
+        {variant === "lookmefy" && (
+          <div className="relative w-28 h-28 flex items-center justify-center">
+            <div
+              className="absolute inset-1 rounded-2xl border border-dashed animate-spin"
+              style={{ borderColor: palettes.primary, opacity: 0.55, animationDuration: "20s" }}
+            />
+            <div
+              className="relative w-16 h-22 rounded-xl border-2 flex flex-col items-center justify-between p-1.5 shadow-lg"
+              style={{
+                borderColor: palettes.primary,
+                background: "rgba(255, 255, 255, 0.85)",
+                boxShadow: `0 0 20px ${palettes.glow}`,
+              }}
+            >
+              <div className="w-4 h-1 rounded-full bg-pink-400" />
+              <div className="w-8 h-8 rounded-full border border-pink-400/50 flex items-center justify-center">
+                <div className="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-pink-500 to-violet-600 animate-pulse" />
+              </div>
+              <div className="w-6 h-1 rounded-full bg-violet-300" />
+            </div>
+          </div>
+        )}
+
+        {variant === "skillomate" && (
+          <div className="relative w-28 h-28 flex items-center justify-center">
+            <div
+              className="absolute inset-0 rounded-full border border-dashed border-sky-400/50 animate-spin"
+              style={{ animationDuration: "16s" }}
+            />
+            <div
+              className="absolute inset-3 rounded-full border border-indigo-400/40 animate-spin"
+              style={{ animationDuration: "12s", animationDirection: "reverse" }}
+            />
+            <div className="relative w-11 h-11 flex items-center justify-center">
+              <span className="absolute -top-1 w-2.5 h-2.5 rounded-full bg-sky-400 shadow-sm animate-ping" />
+              <span className="absolute -bottom-1 w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-sm" />
+              <span className="absolute -left-1 w-2.5 h-2.5 rounded-full bg-violet-400 shadow-sm" />
+              <span className="absolute -right-1 w-2.5 h-2.5 rounded-full bg-sky-500 shadow-sm" />
+              <div
+                className="w-5 h-5 rounded-md rotate-45 flex items-center justify-center"
+                style={{
+                  background: "linear-gradient(135deg, #0ea5e9, #6366f1)",
+                  boxShadow: `0 0 16px ${palettes.glow}`,
+                }}
+              />
+            </div>
+          </div>
+        )}
+
+        {variant === "vault" && (
+          <div className="relative w-28 h-28 flex items-center justify-center">
+            <div
+              className="absolute inset-0 rounded-full border border-dashed border-emerald-500/50 animate-spin"
+              style={{ animationDuration: "22s" }}
+            />
+            <div
+              className="absolute inset-2 rounded-full border border-amber-500/40 animate-spin"
+              style={{ animationDuration: "14s", animationDirection: "reverse" }}
+            />
+            <div
+              className="relative w-10 h-10 border-2 rounded-lg flex items-center justify-center shadow-lg"
+              style={{
+                borderColor: palettes.primary,
+                background: "rgba(255, 255, 255, 0.9)",
+                boxShadow: `0 0 20px ${palettes.glow}`,
+              }}
+            >
+              <div className="w-3.5 h-4 rounded-t-full border-2 border-emerald-600 border-b-0" />
+              <div className="absolute w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+            </div>
+          </div>
+        )}
+
+        {variant === "cleanvision" && (
+          <div className="relative w-28 h-28 flex items-center justify-center">
+            <div
+              className="absolute inset-0 rounded-full border border-dashed border-teal-400/50 animate-spin"
+              style={{ animationDuration: "18s" }}
+            />
+            <div
+              className="absolute inset-3 rounded-full border border-blue-400/40 animate-spin"
+              style={{ animationDuration: "10s", animationDirection: "reverse" }}
+            />
+            <div className="absolute w-20 h-px bg-teal-400/50 rotate-45" />
+            <div className="absolute w-20 h-px bg-teal-400/50 -rotate-45" />
+            <div
+              className="relative w-9 h-9 rounded-full flex items-center justify-center"
+              style={{
+                background: "linear-gradient(135deg, #14b8a6, #3b82f6)",
+                boxShadow: `0 0 20px ${palettes.glow}`,
+              }}
+            >
+              <div className="w-3.5 h-3.5 rounded-full bg-white animate-ping opacity-75" />
             </div>
           </div>
         )}

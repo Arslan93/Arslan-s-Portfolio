@@ -48,5 +48,59 @@ test("ships portfolio assets and removes starter preview files", async () => {
 
   await access(new URL("../public/arslan-ali-mansoori-resume.pdf", import.meta.url));
   await access(new URL("../public/og.png", import.meta.url));
+  await access(new URL("../public/robots.txt", import.meta.url));
+  await access(new URL("../public/sitemap.xml", import.meta.url));
   await assert.rejects(access(new URL("../app/_sites-preview", import.meta.url)));
 });
+
+test("renders verified skills categories, projects, and SEO metadata", async () => {
+  const response = await render();
+  assert.equal(response.status, 200);
+
+  const html = await response.text();
+
+  // SEO & Schema
+  assert.match(html, /https:\/\/arslanmansoori\.netlify\.app\//i);
+  assert.match(html, /schema\.org/i);
+  assert.match(html, /"jobTitle":"AI Engineer &amp; Full-Stack Developer"|"jobTitle":"AI Engineer & Full-Stack Developer"/i);
+
+  // 8 Verified Skills Categories
+  assert.match(html, /Programming Languages/i);
+  assert.match(html, /Frontend Development/i);
+  assert.match(html, /Backend and APIs/i);
+  assert.match(html, /Databases/i);
+  assert.match(html, /Artificial Intelligence &amp; ML|Artificial Intelligence & ML/i);
+  assert.match(html, /Mobile Development/i);
+  assert.match(html, /Cloud, Deployment &amp; Tools|Cloud, Deployment & Tools/i);
+  assert.match(html, /E-commerce/i);
+
+  // Shopify Capability Highlight Banner
+  assert.match(html, /Shopify Store Development/i);
+  assert.match(html, /Built the Shopify store for Lookmefy/i);
+
+  // Verified Projects & Live URLs
+  assert.match(html, /Lookmefy/i);
+  assert.match(html, /Virtual Try-On/i);
+  assert.match(html, /https:\/\/lookmefy\.in\//i);
+  assert.match(html, /Skillomate/i);
+  assert.match(html, /Learning Platform/i);
+  assert.match(html, /https:\/\/skillomate\.in\//i);
+  assert.match(html, /AeroInspect AI/i);
+  assert.match(html, /DeepGuard - AI Photo Detector/i);
+  assert.match(html, /SERA - Personal AI Desktop Companion/i);
+  assert.match(html, /Sustainability Development System/i);
+  assert.match(html, /LaxVault - Legal Records Dashboard/i);
+  assert.match(html, /CleanVision India - Civic AI Monitoring/i);
+
+  // Verified Shippoz Internship Responsibilities
+  assert.match(html, /Co-developed Lookmefy and Skillomate with a team/i);
+  assert.match(html, /Built the Shopify store for Lookmefy/i);
+  assert.match(html, /Developed Android and iOS mobile applications/i);
+  assert.match(html, /REST API integration with mobile applications/i);
+  assert.match(html, /Implemented RAG workflows/i);
+
+  // Verified Hackathon Achievements
+  assert.match(html, /IIM Indore Hackathon/i);
+  assert.match(html, /Sage University Hackathon/i);
+});
+

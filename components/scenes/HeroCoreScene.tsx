@@ -69,16 +69,27 @@ function HeroFallbackScene() {
   );
 }
 
+// Deterministic Pseudo-Random Generator for React 19 pure component rendering
+function createSeededRandom(seed = 12345) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
 function ParticleField() {
   const pointsRef = useRef<THREE.Points>(null);
   const positions = useMemo(() => {
+    const random = createSeededRandom(42);
     const count = 900;
     const buffer = new Float32Array(count * 3);
 
     for (let index = 0; index < count; index += 1) {
-      const radius = 5 + Math.random() * 14;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
+      const radius = 5 + random() * 14;
+      const theta = random() * Math.PI * 2;
+      const phi = Math.acos(2 * random() - 1);
 
       buffer[index * 3] = radius * Math.sin(phi) * Math.cos(theta);
       buffer[index * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta) * 0.65;
@@ -113,31 +124,30 @@ function ParticleField() {
 
 function FracturedCore() {
   const groupRef = useRef<THREE.Group>(null);
-  const shards = useMemo(
-    () =>
-      Array.from({ length: 24 }, (_, index) => {
-        const angle = (index / 24) * Math.PI * 2;
-        const ring = index % 3;
-        const radius = 1.45 + ring * 0.34 + Math.random() * 0.32;
+  const shards = useMemo(() => {
+    const random = createSeededRandom(999);
+    return Array.from({ length: 24 }, (_, index) => {
+      const angle = (index / 24) * Math.PI * 2;
+      const ring = index % 3;
+      const radius = 1.45 + ring * 0.34 + random() * 0.32;
 
-        return {
-          color:
-            index % 4 === 0 ? "#f59e0b" : index % 3 === 0 ? "#6757e8" : "#00a9d6",
-          position: [
-            Math.cos(angle) * radius,
-            Math.sin(angle * 1.7) * 0.72 + (Math.random() - 0.5) * 0.75,
-            Math.sin(angle) * radius,
-          ] as [number, number, number],
-          rotation: [
-            Math.random() * Math.PI,
-            Math.random() * Math.PI,
-            Math.random() * Math.PI,
-          ] as [number, number, number],
-          scale: 0.13 + Math.random() * 0.24,
-        };
-      }),
-    [],
-  );
+      return {
+        color:
+          index % 4 === 0 ? "#f59e0b" : index % 3 === 0 ? "#6757e8" : "#00a9d6",
+        position: [
+          Math.cos(angle) * radius,
+          Math.sin(angle * 1.7) * 0.72 + (random() - 0.5) * 0.75,
+          Math.sin(angle) * radius,
+        ] as [number, number, number],
+        rotation: [
+          random() * Math.PI,
+          random() * Math.PI,
+          random() * Math.PI,
+        ] as [number, number, number],
+        scale: 0.13 + random() * 0.24,
+      };
+    });
+  }, []);
 
   useFrame((state, delta) => {
     if (!groupRef.current) return;
@@ -334,13 +344,12 @@ function HeroSceneContent() {
 }
 
 export default function HeroCoreScene() {
-  const [supported, setSupported] = useState<boolean | null>(null);
+  const [supported] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    return isWebGLAvailable();
+  });
   const [isVisible, setIsVisible] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setSupported(isWebGLAvailable());
-  }, []);
 
   // Pause render loop when scrolled offscreen
   useEffect(() => {

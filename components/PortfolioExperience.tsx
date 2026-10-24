@@ -2,19 +2,30 @@
 
 import {
   ArrowDown,
+  BookOpen,
   BrainCircuit,
+  Check,
+  CheckCircle2,
+  Cloud,
   Code2,
+  Copy,
   Database,
   Download,
   ExternalLink,
+  Globe,
   GraduationCap,
+  Layers,
   Mail,
   MapPin,
   Phone,
   Rocket,
+  Shield,
+  ShoppingBag,
+  Smartphone,
   Sparkles,
   Stars,
   Trophy,
+  X,
   Zap,
 } from "lucide-react";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa6";
@@ -27,91 +38,391 @@ import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "rea
 const HeroCoreScene = lazy(() => import("./scenes/HeroCoreScene"));
 const MiniGlyphScene = lazy(() => import("./scenes/MiniGlyphScene"));
 
+export interface ProjectCaseStudy {
+  problem: string;
+  solution: string;
+  architecture: string;
+  keyFeatures: string[];
+  contribution: string;
+  technicalChallenges: string[];
+  evidence: string;
+}
+
+export interface Project {
+  id: string;
+  title: string;
+  category: "featured" | "ai" | "fullstack" | "hackathon";
+  categoryLabel: string;
+  badge: string;
+  glyph:
+    | "sera"
+    | "detector"
+    | "aircraft"
+    | "sustainability"
+    | "lookmefy"
+    | "skillomate"
+    | "vault"
+    | "cleanvision";
+  summary: string;
+  points: string[];
+  tech: string[];
+  github?: string;
+  demoStatus: "Public Platform" | "Public Demo" | "Demo on Request" | "Confidential / Demo on Request" | "Open Codebase";
+  demoUrl?: string;
+  caseStudy: ProjectCaseStudy;
+}
+
 const skills = [
   {
-    title: "Languages",
+    title: "Programming Languages",
     icon: Code2,
     items: ["JavaScript", "Python", "Java"],
   },
   {
-    title: "Frontend",
+    title: "Frontend Development",
     icon: Sparkles,
     items: ["React.js", "HTML5", "CSS3", "Tailwind CSS"],
   },
   {
-    title: "Backend",
-    icon: Database,
-    items: ["Node.js", "MongoDB", "MySQL", "REST APIs"],
+    title: "Backend and APIs",
+    icon: Zap,
+    items: ["Node.js", "REST APIs"],
   },
   {
-    title: "AI / Tools",
+    title: "Databases",
+    icon: Database,
+    items: ["MongoDB", "MySQL"],
+  },
+  {
+    title: "Artificial Intelligence & ML",
     icon: BrainCircuit,
-    items: ["Prompt Engineering", "AI APIs", "Git", "GitHub", "Lovable"],
+    items: [
+      "Retrieval-Augmented Generation (RAG)",
+      "AI model training and evaluation",
+      "AI API integration",
+      "Prompt engineering",
+    ],
+  },
+  {
+    title: "Mobile Development",
+    icon: Smartphone,
+    items: [
+      "Android application development",
+      "iOS application development",
+      "REST API integration with mobile applications",
+    ],
+  },
+  {
+    title: "Cloud, Deployment & Tools",
+    icon: Cloud,
+    items: ["AWS", "Vercel", "Netlify", "Railway", "Git", "GitHub"],
+  },
+  {
+    title: "E-commerce",
+    icon: ShoppingBag,
+    items: [
+      "Shopify store development",
+      "Shopify store configuration and customization",
+      "Shopify — Currently Learning",
+    ],
   },
 ];
 
-const projects = [
+const projects: Project[] = [
   {
-    title: "SERA - Personal AI Desktop Companion",
-    badge: "Personal AI & Developer Command Center",
-    glyph: "sera" as const,
-    summary: "Modular personal AI desktop assistant and developer command center with voice and PC automation.",
+    id: "lookmefy",
+    title: "Lookmefy — AI-Powered Virtual Try-On Fashion Platform",
+    category: "featured",
+    categoryLabel: "AI / E-commerce / Full-Stack",
+    badge: "Internship Co-Development // Shippoz",
+    glyph: "lookmefy",
+    summary:
+      "An AI-powered fashion platform focused on virtual try-on experiences. I co-developed the platform with my team during my AI Engineer internship at Shippoz and built its Shopify store.",
     points: [
-      "Architected autonomous agentic loop with Groq LLM fallback cascade and self-debugging engine.",
-      "Built modern React 18 dashboard with 3D radial dials, command palette, and real-time WebSockets.",
-      "Integrated hands-free 'Hey Sera' wake-word detection, Whisper STT, and Edge Neural TTS.",
+      "Shopify store development, catalog setup, and store configuration.",
+      "Frontend and backend development in active collaboration with my team.",
+      "Integration with backend REST APIs and virtual try-on AI features where supported by the implementation.",
+      "Deployment, debugging, and continuous maintenance.",
     ],
-    tech: ["Python", "FastAPI", "React 18", "Groq AI", "WebSockets", "Voice TTS/STT"],
-    github: "https://github.com/Arslan93/Sera-",
+    tech: ["Shopify", "React.js", "Node.js", "AI Integration", "REST APIs", "Tailwind CSS"],
+    demoStatus: "Public Platform",
+    demoUrl: "https://lookmefy.in/",
+    caseStudy: {
+      problem:
+        "Online fashion shoppers face fit and styling uncertainty, causing high return rates and cart abandonment in digital e-commerce.",
+      solution:
+        "An AI-powered fashion platform focused on virtual try-on experiences paired with a dedicated Shopify store, enabling shoppers to visualize apparel digitally before checkout.",
+      architecture:
+        "Modular full-stack web architecture integrating a React.js client, backend REST services, virtual try-on AI endpoints, and an official Shopify e-commerce storefront.",
+      keyFeatures: [
+        "AI virtual try-on workflow for apparel preview",
+        "Official Shopify store development and catalog configuration",
+        "Frontend interface and responsive mobile navigation",
+        "Backend REST API integration and deployment workflows",
+      ],
+      contribution:
+        "Built the Shopify store for Lookmefy, co-developed frontend and backend features with the team, integrated backend REST APIs and AI features where supported by the implementation, and managed deployment and maintenance.",
+      technicalChallenges: [
+        "Configuring intuitive Shopify store navigation and synchronized product catalogs.",
+        "Connecting frontend client components cleanly to asynchronous AI virtual try-on API endpoints.",
+      ],
+      evidence:
+        "Verified production platform accessible at lookmefy.in, co-developed during AI Engineer internship at Shippoz.",
+    },
   },
   {
-    title: "DeepGuard - AI Photo Detector",
-    badge: "National Finalist, IIM Indore Hackathon",
-    glyph: "detector" as const,
-    summary: "AI-powered image analysis platform for defect and photo detection.",
+    id: "skillomate",
+    title: "Skillomate — AI-Powered Learning Platform",
+    category: "featured",
+    categoryLabel: "AI / EdTech / Full-Stack",
+    badge: "Internship Co-Development // Shippoz",
+    glyph: "skillomate",
+    summary:
+      "An AI learning platform offering short, expert-led courses. I co-developed the platform with my team during my AI Engineer internship at Shippoz.",
     points: [
-      "Built a responsive React.js frontend and workflow system.",
-      "Integrated AI APIs for automated image processing and analysis.",
-      "Designed the experience for rapid hackathon validation.",
+      "Frontend and backend development using React.js, Node.js, and MongoDB.",
+      "REST API integration connecting frontend features with backend services.",
+      "AI integration and RAG workflows implemented for course learning support.",
+      "Android and iOS app development where applicable, alongside deployment and maintenance.",
     ],
-    tech: ["React.js", "AI APIs", "Image Analysis", "Workflow UI"],
-    github: "https://github.com/Arslan93/DeepGuard-",
+    tech: ["React.js", "Node.js", "MongoDB", "RAG Workflows", "Android", "iOS", "REST APIs"],
+    demoStatus: "Public Platform",
+    demoUrl: "https://skillomate.in/",
+    caseStudy: {
+      problem:
+        "Learners seek concise, expert-led courses without committing to overly lengthy curricula or lacking interactive learning assistance.",
+      solution:
+        "An AI learning platform offering short, expert-led courses reinforced by intelligent RAG workflows and accessible via web and mobile apps.",
+      architecture:
+        "Cross-platform architecture featuring React.js web client, Android/iOS mobile applications, Node.js REST API services, MongoDB database, and RAG query pipeline.",
+      keyFeatures: [
+        "Short, bite-sized expert-led course delivery system",
+        "RAG workflows providing contextual AI course assistance",
+        "Android and iOS cross-platform mobile access",
+        "REST API integration for authentication and course data",
+      ],
+      contribution:
+        "Co-developed frontend and backend features with the team, integrated REST APIs, implemented AI and RAG workflows, developed Android and iOS applications where applicable, and handled deployment, debugging, and maintenance.",
+      technicalChallenges: [
+        "Synchronizing REST API schemas and state reliably across web, Android, and iOS clients.",
+        "Optimizing prompt retrieval context in RAG workflows to deliver fast, accurate course insights.",
+      ],
+      evidence:
+        "Verified public platform live at skillomate.in, co-developed during AI Engineer internship at Shippoz.",
+    },
   },
   {
+    id: "aeroinspect",
     title: "AeroInspect AI",
-    badge: "Aircraft inspection platform",
-    glyph: "aircraft" as const,
-    summary: "AI-based aircraft inspection platform for corrosion and defect detection.",
+    category: "ai",
+    categoryLabel: "AI & Defect Detection",
+    badge: "Aviation Inspection & Reporting",
+    glyph: "aircraft",
+    summary: "AI-assisted aircraft surface inspection platform engineered for structural defect tracking and automated compliance reporting.",
     points: [
-      "Implemented automated PDF report generation.",
-      "Built a dashboard with history tracking and processing workflow.",
-      "Focused on practical inspection-system usability.",
+      "Built automated PDF inspection report generation pipeline for aircraft engineers.",
+      "Designed interactive defect history dashboard with audit timelines and categorization.",
+      "Focused on aviation maintenance standards, usability, and reproducible defect logs.",
     ],
-    tech: ["AI Inspection", "PDF Reports", "Dashboard", "Processing Flow"],
+    tech: ["React.js", "AI Inspection APIs", "PDF Generation", "Dashboard Architecture"],
     github: "https://github.com/Arslan93/AeroInspect-AI",
+    demoStatus: "Demo on Request",
+    caseStudy: {
+      problem: "Aviation maintenance technicians spend hours manually compiling photo logs and inspection reports for airworthiness compliance.",
+      solution: "A centralized inspection dashboard that processes defect imagery, tracks component service logs, and produces regulatory-ready PDF reports.",
+      architecture: "React client with client/server PDF generation pipeline and structured metadata storage.",
+      keyFeatures: [
+        "Automated PDF report engine with custom aircraft component schemas",
+        "Component defect history tracking with visual severity markers",
+        "Searchable log repository for scheduled maintenance intervals",
+        "High-density inspection image zoom and markup review",
+      ],
+      contribution: "Developed entire PDF export pipeline, history dashboard, and inspection data workflow.",
+      technicalChallenges: [
+        "Generating pixel-perfect multi-page PDFs with embedded defect crops and metadata on the fly.",
+        "Optimizing client memory consumption during deep inspection gallery reviews.",
+      ],
+      evidence: "Complete project repository available on GitHub (Arslan93/AeroInspect-AI).",
+    },
   },
   {
-    title: "Sustainability Development System",
-    badge: "Runner-Up, Sage University Hackathon",
-    glyph: "sustainability" as const,
-    summary: "Smart environmental monitoring and visualization platform.",
+    id: "deepguard",
+    title: "DeepGuard - AI Photo Detector",
+    category: "hackathon",
+    categoryLabel: "Hackathons & Vision",
+    badge: "National Finalist, IIM Indore Hackathon",
+    glyph: "detector",
+    summary: "AI-powered image analysis platform designed for digital tampering detection, visual anomalies, and photo verification.",
     points: [
-      "Integrated APIs for real-time data handling and analysis.",
-      "Built frontend workflows and a presentation-ready dashboard.",
-      "Designed visualizations for environmental decision support.",
+      "Developed responsive React.js frontend and rapid inspection workflow system.",
+      "Integrated vision AI inference APIs for anomaly localization and integrity scoring.",
+      "Validated under competitive pressure, earning National Finalist recognition at IIM Indore.",
     ],
-    tech: ["APIs", "Realtime Data", "Visualization", "Dashboard"],
+    tech: ["React.js", "AI APIs", "Computer Vision", "Tailwind CSS", "REST APIs"],
+    github: "https://github.com/Arslan93/DeepGuard-",
+    demoStatus: "Demo on Request",
+    caseStudy: {
+      problem: "Rapid proliferation of manipulated media and synthetic digital alterations makes visual content authenticity difficult to assess for non-technical users.",
+      solution: "A lightweight cloud-assisted inspection dashboard that batches image analysis and presents clear visual heatmaps of tampering probability.",
+      architecture: "React single-page application with modular file upload pipeline connecting to forensic vision API endpoints.",
+      keyFeatures: [
+        "Multi-image batch upload with instant thumbnail preview",
+        "Visual inspection heatmap overlay identifying altered regions",
+        "Authenticity confidence scoring matrix",
+        "Exportable verification summary report",
+      ],
+      contribution: "Engineered frontend workflow, API orchestration, and hackathon prototype presentation.",
+      technicalChallenges: [
+        "Maintaining smooth UI responsiveness while handling high-resolution image uploads.",
+        "Designing intuitive visual indicators for probability distributions without overwhelming users.",
+      ],
+      evidence: "Selected as National Finalist at the prestigious IIM Indore Hackathon with live evaluated prototype.",
+    },
+  },
+  {
+    id: "sera",
+    title: "SERA - Personal AI Desktop Companion",
+    category: "ai",
+    categoryLabel: "AI & Desktop Automation",
+    badge: "Personal AI & Desktop Automation",
+    glyph: "sera",
+    summary: "Modular personal AI desktop companion with hands-free voice control, autonomous task execution, and real-time PC automation.",
+    points: [
+      "Autonomous agentic loop with Groq LLM fallback cascade and resilient error recovery.",
+      "FastAPI backend with real-time WebSockets and local system automation hooks.",
+      "Hands-free 'Hey Sera' wake-word activation, Whisper STT, and Edge Neural voice synthesis.",
+    ],
+    tech: ["Python", "FastAPI", "React 18", "Groq AI", "WebSockets", "Whisper STT"],
+    github: "https://github.com/Arslan93/Sera-",
+    demoStatus: "Open Codebase",
+    caseStudy: {
+      problem: "Developers and power users waste time navigating disconnected browser windows, terminals, and web AI tools for simple OS and developer workflows.",
+      solution: "A single unified desktop companion executing system tasks, code inspection, and natural voice workflows locally.",
+      architecture: "React 18 radial UI communicating over bidirectional WebSockets to an asynchronous FastAPI daemon with fallback routing between local models and high-throughput Groq APIs.",
+      keyFeatures: [
+        "Hands-free 'Hey Sera' wake-word detection",
+        "Groq LLM fallback cascade with automatic retry logic",
+        "Desktop automation hooks for window and command management",
+        "Bidirectional WebSocket telemetry and event stream",
+      ],
+      contribution: "Designed the system architecture, built the FastAPI backend and WebSocket event stream, integrated Whisper STT / Edge Neural TTS, and created the responsive React dashboard with radial telemetry.",
+      technicalChallenges: [
+        "Eliminating audio buffer latency during continuous microphone listening.",
+        "Preventing infinite agent loops when parsing unexpected OS command errors.",
+      ],
+      evidence: "Open source repository on GitHub (Arslan93/Sera-) with reproducible local desktop runner instructions.",
+    },
+  },
+  {
+    id: "sustainability",
+    title: "Sustainability Development System",
+    category: "hackathon",
+    categoryLabel: "Hackathons & Analytics",
+    badge: "Runner-Up, Sage University Hackathon",
+    glyph: "sustainability",
+    summary: "Smart environmental telemetry and resource visualization platform supporting real-time ecological decision-making.",
+    points: [
+      "Integrated real-time APIs for telemetry data handling, air quality, and resource tracking.",
+      "Engineered dynamic interactive dashboards with decision-support analytics.",
+      "Secured Runner-Up recognition at the Sage University National Hackathon.",
+    ],
+    tech: ["React.js", "Realtime Data", "Data Visualization", "REST APIs"],
     github: "https://github.com/Arslan93",
+    demoStatus: "Demo on Request",
+    caseStudy: {
+      problem: "Fragmented municipal environmental data prevents rapid response to pollution spikes and resource inefficiencies.",
+      solution: "An aggregated telemetry dashboard visualizing air quality indices, emissions patterns, and automated alert triggers.",
+      architecture: "Event-driven React dashboard parsing time-series sensor feeds and rendering responsive chart cards.",
+      keyFeatures: [
+        "Real-time sensor telemetry and environmental index charts",
+        "Pollution trend analytics with comparative historical baselines",
+        "Visual alert indicators for hazardous resource thresholds",
+        "Decision-support matrix for municipal resource allocation",
+      ],
+      contribution: "Engineered frontend data visualizers, API ingestion, and live competition presentation.",
+      technicalChallenges: [
+        "Normalizing heterogeneous data streams from multiple environmental sensor formats.",
+        "Designing responsive charts that remain readable on low-resolution displays.",
+      ],
+      evidence: "Runner-Up finish at Sage University Hackathon with live evaluated prototype.",
+    },
+  },
+  {
+    id: "laxvault",
+    title: "LaxVault - Legal Records Dashboard",
+    category: "fullstack",
+    categoryLabel: "Security & Full-Stack",
+    badge: "Legal Tech & Encrypted Records",
+    glyph: "vault",
+    summary: "Security-focused dashboard for legal practitioners featuring encrypted client case files and role-based access management.",
+    points: [
+      "Engineered secure case record management interfaces and confidential matter timelines.",
+      "Implemented strict role-based access control (RBAC) to safeguard sensitive client documents.",
+      "Designed audit trail visualization to track document access and compliance histories.",
+    ],
+    tech: ["React.js", "Node.js", "MongoDB", "Data Encryption", "RBAC"],
+    github: "https://github.com/Arslan93",
+    demoStatus: "Demo on Request",
+    caseStudy: {
+      problem: "Independent lawyers manage sensitive client records across insecure channels, risking confidentiality breaches.",
+      solution: "A private, encrypted client portal restricting document visibility by case authorization.",
+      architecture: "Full-stack dashboard with field-level encryption protocols and granular permission tokens.",
+      keyFeatures: [
+        "Encrypted document storage with tamper-evident metadata",
+        "Role-based access controls for senior counsel, associates, and clients",
+        "Audit activity logs documenting every file retrieval and update",
+        "Interactive case timeline tracker for court hearing dates",
+      ],
+      contribution: "Architected security workflows, client case timeline UI, and permission check logic.",
+      technicalChallenges: [
+        "Ensuring zero performance penalty when filtering large sets of encrypted case records.",
+        "Designing an intuitive legal matter overview for non-technical practitioners.",
+      ],
+      evidence: "Working prototype and architecture documentation available on request.",
+    },
+  },
+  {
+    id: "cleanvision",
+    title: "CleanVision India - Civic AI Monitoring",
+    category: "ai",
+    categoryLabel: "Civic AI & Vision",
+    badge: "Civic AI & Image Classification",
+    glyph: "cleanvision",
+    summary: "Civic platform utilizing computer vision to classify community waste hotspots and route cleanup reports to municipal teams.",
+    points: [
+      "Designed citizen reporting interface with automated geo-location and photo capture.",
+      "Integrated vision classification pipeline to identify waste category and severity.",
+      "Created municipal dispatch dashboard with incident prioritization and status tracking.",
+    ],
+    tech: ["React.js", "FastAPI", "AI Image Classification", "Geo-Location", "Civic Tech"],
+    github: "https://github.com/Arslan93",
+    demoStatus: "Demo on Request",
+    caseStudy: {
+      problem: "Municipal cleanup crews lack real-time visibility into illegal dumping hotspots and trash accumulation.",
+      solution: "A mobile-first web app allowing citizens to snap photos that AI automatically categorizes and geocodes for municipal dispatch.",
+      architecture: "React PWA client sending geo-tagged imagery to a FastAPI inference service that routes tickets.",
+      keyFeatures: [
+        "One-tap photo reporting with automatic GPS geotagging",
+        "Automated AI image classification of waste type (organic, plastic, debris)",
+        "Map-based incident cluster view for municipal dispatch routing",
+        "Citizen status tracking from reported to cleaned",
+      ],
+      contribution: "Developed end-to-end prototype, AI classification pipeline connection, and citizen reporting UI.",
+      technicalChallenges: [
+        "Ensuring reliable image uploads in areas with poor cellular data connectivity.",
+        "Calibrating classification confidence thresholds to prevent false incident dispatch.",
+      ],
+      evidence: "Demonstration prototype and technical architecture available on request.",
+    },
   },
 ];
 
 const achievements = [
-  "Creator - SERA: Personal AI Desktop & Coding Companion",
-  "National Finalist - DeepGuard, IIM Indore Hackathon",
-  "Runner-Up - Sustainability Development System, Sage University Hackathon",
-  "Multiple national-level hackathon participations",
-  "AI Engineer Intern - Shippoz E-commerce",
-  "AI-powered workflow and automation builder",
+  "National Finalist — DeepGuard (IIM Indore Hackathon)",
+  "Runner-Up — Sustainability Development System (Sage University Hackathon)",
+  "National Competitor — Multiple National-Level Hackathons & Innovation Challenges",
+  "AI Engineer Intern — Shippoz E-commerce Automation Workflows",
+  "Practical Deployments — AI Inspection, Defect Detection & Enterprise Dashboards",
 ];
 
 const scrollScenes = [
@@ -119,35 +430,35 @@ const scrollScenes = [
     label: "01 / Architecture",
     subtitle: "VISUAL COMPUTING // 3D WEBGL",
     title: "A 3D portfolio engineered like a high-performance product demo.",
-    copy: "Interactive WebGL shaders, GPU-accelerated meshes, and fluid scroll-linked physics that respond in real time.",
+    copy: "Interactive WebGL shaders, GPU-accelerated meshes, and fluid scroll-linked physics synchronized with Lenis and GSAP.",
     stat: "3D",
     step: "STAGE 01 / 03",
     metrics: [
-      { val: "60 FPS", label: "RENDER RATE" },
       { val: "Three.js", label: "3D RUNTIME" },
-      { val: "Zero-Lag", label: "GPU PIPELINE" },
+      { val: "R3F Shaders", label: "VISUAL PIPELINE" },
+      { val: "Scroll-Linked", label: "ORCHESTRATION" },
     ],
     logs: [
-      "INITIALIZING_3D_CORE: OK [900 PARTICLES]",
-      "GPU_ACCELERATION: ACTIVE // R3F POSTPROCESSING",
+      "INITIALIZING_3D_CORE: READY [DETERMINISTIC MESH]",
+      "GPU_ACCELERATION: ACTIVE // POSTPROCESSING COMPOSER",
     ],
-    tags: ["Three.js & R3F", "GLSL Shaders", "Interactive Physics", "WebGL 2.0"],
+    tags: ["Three.js & R3F", "GLSL Shaders", "ScrollTrigger", "WebGL 2.0"],
   },
   {
     label: "02 / Systems",
     subtitle: "AI & AUTOMATION // FULL-STACK",
     title: "AI, automation, and full-stack work move in one unified flow.",
-    copy: "Building agentic workflows, multi-modal vision systems, and robust backend APIs that handle complex enterprise tasks.",
+    copy: "Building agentic workflows, vision inspection pipelines, and robust backend APIs that execute real-world tasks.",
     stat: "AI",
     step: "STAGE 02 / 03",
     metrics: [
-      { val: "Multi-Agent", label: "INTELLIGENCE" },
-      { val: "< 140ms", label: "API LATENCY" },
+      { val: "Agentic Loop", label: "INTELLIGENCE" },
+      { val: "FastAPI + WS", label: "BACKEND APIS" },
       { val: "Full-Stack", label: "REACT + PYTHON" },
     ],
     logs: [
-      "SERA_AI_AGENT: RUNNING // WORKFLOWS ATTACHED",
-      "AUTOMATED_PIPELINES: ONLINE // FASTAPI + MONGO",
+      "SERA_AI_AGENT: INITIALIZED // AUTOMATION RUNTIME",
+      "BACKEND_PIPELINES: READY // FASTAPI + MONGODB",
     ],
     tags: ["Agentic AI", "SERA Assistant", "FastAPI / Node", "Automation"],
   },
@@ -155,17 +466,17 @@ const scrollScenes = [
     label: "03 / Velocity",
     subtitle: "HACKATHONS & IMPACT // PRODUCTION",
     title: "Tested prototypes that graduate into production-grade systems.",
-    copy: "From national hackathon stages to client-facing sprints. DeepGuard inspection, Shippoz e-commerce, and high-impact shipping.",
-    stat: "REV",
+    copy: "From national hackathon stages to real-world client workflows: DeepGuard inspection, Shippoz e-commerce, and fast prototyping.",
+    stat: "PROD",
     step: "STAGE 03 / 03",
     metrics: [
-      { val: "IIM Finalist", label: "DEEPGUARD HACKATHON" },
+      { val: "Finalist", label: "IIM INDORE HACKATHON" },
       { val: "Runner-Up", label: "SAGE HACKATHON" },
       { val: "AI Intern", label: "SHIPPOZ E-COMMERCE" },
     ],
     logs: [
-      "DEEPGUARD_INSPECTION_SYSTEM: SHIPPED & TESTED",
-      "NATIONAL_HACKATHONS: 2x PODIUM FINISHES",
+      "DEEPGUARD_INSPECTION_SYSTEM: EVALUATED & TESTED",
+      "NATIONAL_HACKATHONS: 2x PODIUM RECOGNITION",
     ],
     tags: ["National Finalist", "Shippoz Intern", "DeepGuard AI", "Client Sprints"],
   },
@@ -176,13 +487,17 @@ function MagneticButton({
   className,
   href,
   download,
+  target,
+  rel,
   onClick,
   ariaLabel,
 }: {
   children: React.ReactNode;
   className: string;
   href?: string;
-  download?: boolean;
+  download?: boolean | string;
+  target?: string;
+  rel?: string;
   onClick?: () => void;
   ariaLabel: string;
 }) {
@@ -210,8 +525,16 @@ function MagneticButton({
   };
 
   if (href) {
+    const isExternal = href.startsWith("http");
     return (
-      <a ref={ref as React.Ref<HTMLAnchorElement>} href={href} download={download} {...props}>
+      <a
+        ref={ref as React.Ref<HTMLAnchorElement>}
+        href={href}
+        download={download}
+        target={target ?? (isExternal ? "_blank" : undefined)}
+        rel={rel ?? (isExternal ? "noopener noreferrer" : undefined)}
+        {...props}
+      >
         {children}
       </a>
     );
@@ -239,7 +562,7 @@ function CustomCursor() {
       cursorX.set(event.clientX);
       cursorY.set(event.clientY);
       const target = event.target as Element | null;
-      setActive(Boolean(target?.closest("a, button, .skill-card, .project-card")));
+      setActive(Boolean(target?.closest("a, button, .skill-card, .project-card, .filter-btn")));
     };
 
     window.addEventListener("pointermove", handleMove);
@@ -259,7 +582,17 @@ function CustomCursor() {
 function SceneBlock({
   variant,
 }: {
-  variant: "network" | "detector" | "aircraft" | "sustainability" | "contact" | "sera";
+  variant:
+    | "network"
+    | "detector"
+    | "aircraft"
+    | "sustainability"
+    | "contact"
+    | "sera"
+    | "lookmefy"
+    | "skillomate"
+    | "vault"
+    | "cleanvision";
 }) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -276,8 +609,47 @@ function SceneBlock({
 
 export default function PortfolioExperience() {
   const pageRef = useRef<HTMLElement | null>(null);
+  const lenisRef = useRef<Lenis | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const repeatedAchievements = useMemo(() => [...achievements, ...achievements], []);
+
+  const [selectedCategory, setSelectedCategory] = useState<"all" | "featured" | "ai" | "fullstack" | "hackathon">("all");
+  const [activeCaseStudy, setActiveCaseStudy] = useState<Project | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const filteredProjects = useMemo(() => {
+    if (selectedCategory === "all") return projects;
+    return projects.filter((p) => p.category === selectedCategory);
+  }, [selectedCategory]);
+
+  const categoryCounts = useMemo(() => {
+    return {
+      all: projects.length,
+      featured: projects.filter((p) => p.category === "featured").length,
+      ai: projects.filter((p) => p.category === "ai").length,
+      fullstack: projects.filter((p) => p.category === "fullstack").length,
+      hackathon: projects.filter((p) => p.category === "hackathon").length,
+    };
+  }, []);
+
+  const copyEmail = () => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText("arslanmansoori93@gmail.com");
+      setToastMessage("Email copied to clipboard: arslanmansoori93@gmail.com");
+      setTimeout(() => setToastMessage(null), 3000);
+    }
+  };
+
+  useEffect(() => {
+    if (!activeCaseStudy) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActiveCaseStudy(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeCaseStudy]);
 
   useEffect(() => {
     if (prefersReducedMotion) return;
@@ -289,6 +661,7 @@ export default function PortfolioExperience() {
       smoothWheel: true,
       wheelMultiplier: 1.0,
     });
+    lenisRef.current = lenis;
 
     lenis.on("scroll", ScrollTrigger.update);
 
@@ -335,23 +708,25 @@ export default function PortfolioExperience() {
       const journey = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
-          end: "bottom bottom",
-          scrub: 1,
-          start: "top top",
           trigger: ".scroll-cinema",
+          start: "top top",
+          end: "bottom bottom",
+          pin: ".cinema-sticky",
+          pinSpacing: false,
+          scrub: 0.8,
+          invalidateOnRefresh: true,
         },
       });
 
       journey
-        .to(".hero-copy", { autoAlpha: 0, y: -45, duration: 0.08, ease: "power2.inOut" }, 0.01)
-        .to(".scroll-indicator", { autoAlpha: 0, duration: 0.04, ease: "power1.out" }, 0.01)
+        // 3D stage and background continuous orbital transforms
         .fromTo(
           ".scroll-stage",
           { rotateX: 8, rotateY: -22, scale: 0.85, z: -120 },
-          { rotateX: -10, rotateY: 22, scale: 1.08, z: 90, duration: 1 },
+          { rotateX: -10, rotateY: 24, scale: 1.06, z: 90, duration: 1 },
           0,
         )
-        .fromTo(".hero-canvas", { scale: 1.02 }, { scale: 1.14, duration: 1 }, 0)
+        .fromTo(".hero-canvas", { scale: 1.0 }, { scale: 1.12, duration: 1 }, 0)
         .fromTo(".scroll-ring.one", { rotateZ: 0 }, { rotateZ: 260, duration: 1 }, 0)
         .fromTo(".scroll-ring.two", { rotateZ: 70 }, { rotateZ: -200, duration: 1 }, 0)
         .fromTo(".scroll-ring.three", { rotateZ: -50 }, { rotateZ: 170, duration: 1 }, 0)
@@ -362,36 +737,68 @@ export default function PortfolioExperience() {
           { rotate: 360, stagger: 0.04, duration: 1 },
           0,
         )
-        // Panel 1: smoothly enters right after hero starts fading, stays prominent
+
+        // Stage 0: Hero Fold (visible at start, stays prominent, then exits)
+        .to(".hero-copy", { autoAlpha: 0, y: -35, duration: 0.08, ease: "power2.inOut" }, 0.16)
+        .to(".scroll-indicator", { autoAlpha: 0, duration: 0.05, ease: "power1.out" }, 0.10)
+
+        // Stage 1: Architecture Panel
         .fromTo(
           ".cinema-panel-1",
-          { autoAlpha: 0, y: 40, scale: 0.96 },
+          { autoAlpha: 0, y: 35, scale: 0.96 },
           { autoAlpha: 1, y: 0, scale: 1, duration: 0.07, ease: "power2.out" },
-          0.06,
+          0.20,
         )
-        .to(".cinema-panel-1", { autoAlpha: 0, y: -40, scale: 0.96, duration: 0.06, ease: "power2.in" }, 0.35)
-        // Panel 2: seamlessly enters as Panel 1 fades out (no empty gap)
+        .fromTo(
+          ".step-1 .rail-step-num",
+          { background: "rgba(37, 99, 235, 0.08)", color: "var(--blue)" },
+          { background: "var(--blue)", color: "#ffffff", duration: 0.04 },
+          0.20,
+        )
+        .to(".cinema-panel-1", { autoAlpha: 0, y: -35, scale: 0.96, duration: 0.06, ease: "power2.in" }, 0.44)
+        .to(".step-1 .rail-step-num", { background: "rgba(37, 99, 235, 0.08)", color: "var(--blue)", duration: 0.04 }, 0.44)
+
+        // Stage 2: Systems Panel
         .fromTo(
           ".cinema-panel-2",
-          { autoAlpha: 0, y: 40, scale: 0.96 },
+          { autoAlpha: 0, y: 35, scale: 0.96 },
           { autoAlpha: 1, y: 0, scale: 1, duration: 0.07, ease: "power2.out" },
-          0.36,
+          0.47,
         )
-        .to(".cinema-panel-2", { autoAlpha: 0, y: -40, scale: 0.96, duration: 0.06, ease: "power2.in" }, 0.65)
-        // Panel 3: seamlessly enters as Panel 2 departs, stays prominent all the way to the end (NO blank space)
+        .fromTo(
+          ".step-2 .rail-step-num",
+          { background: "rgba(37, 99, 235, 0.08)", color: "var(--blue)" },
+          { background: "var(--blue)", color: "#ffffff", duration: 0.04 },
+          0.47,
+        )
+        .to(".cinema-panel-2", { autoAlpha: 0, y: -35, scale: 0.96, duration: 0.06, ease: "power2.in" }, 0.71)
+        .to(".step-2 .rail-step-num", { background: "rgba(37, 99, 235, 0.08)", color: "var(--blue)", duration: 0.04 }, 0.71)
+
+        // Stage 3: Velocity Panel
         .fromTo(
           ".cinema-panel-3",
-          { autoAlpha: 0, y: 40, scale: 0.96 },
+          { autoAlpha: 0, y: 35, scale: 0.96 },
           { autoAlpha: 1, y: 0, scale: 1, duration: 0.07, ease: "power2.out" },
-          0.66,
+          0.74,
         )
-        .to(".cinema-panel-3", { autoAlpha: 0, y: -30, scale: 0.97, duration: 0.04, ease: "power2.in" }, 0.96);
+        .fromTo(
+          ".step-3 .rail-step-num",
+          { background: "rgba(37, 99, 235, 0.08)", color: "var(--blue)" },
+          { background: "var(--blue)", color: "#ffffff", duration: 0.04 },
+          0.74,
+        )
+        .to(".cinema-panel-3", { autoAlpha: 0, y: -25, scale: 0.97, duration: 0.05, ease: "power2.in" }, 0.94)
+        .to(".step-3 .rail-step-num", { background: "rgba(37, 99, 235, 0.08)", color: "var(--blue)", duration: 0.04 }, 0.94)
+
+        // Smooth transition out of 3D stage into About section
+        .to(".scroll-stage", { autoAlpha: 0.2, scale: 0.92, duration: 0.06, ease: "power1.out" }, 0.94)
+        .to(".scroll-satellites", { autoAlpha: 0, duration: 0.05 }, 0.94);
 
       // Dramatic Cinematic Entrance for "Builder energy" About section
       const aboutTl = gsap.timeline({
         scrollTrigger: {
           trigger: "#about",
-          start: "top 88%",
+          start: "top 95%",
           toggleActions: "play none none reverse",
         },
       });
@@ -507,13 +914,20 @@ export default function PortfolioExperience() {
       context.revert();
       gsap.ticker.remove(ticker);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, [prefersReducedMotion]);
 
   const scrollTo = (selector: string) => {
-    document
-      .querySelector(selector)
-      ?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(selector, {
+        duration: prefersReducedMotion ? 0.001 : 1.2,
+      });
+    } else {
+      document
+        .querySelector(selector)
+        ?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+    }
   };
 
   return (
@@ -531,15 +945,51 @@ export default function PortfolioExperience() {
         >
           <span className="brand-symbol">AM</span>
           <span>
-            <span className="brand-text">Arslan Ali Mansoori</span>
+            <span className="brand-text">
+              <span className="brand-full">Arslan Ali Mansoori</span>
+              <span className="brand-short">Arslan Ali</span>
+            </span>
             <span className="brand-role">AI Engineer & Full-Stack Developer</span>
           </span>
         </a>
         <div className="nav-links">
-          <a href="#projects">Projects</a>
-          <a href="#skills">Skills</a>
-          <a href="#experience">Experience</a>
-          <a href="#contact">Contact</a>
+          <a
+            href="#projects"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollTo("#projects");
+            }}
+          >
+            Projects
+          </a>
+          <a
+            href="#skills"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollTo("#skills");
+            }}
+          >
+            Skills
+          </a>
+          <a
+            className="nav-link-exp"
+            href="#experience"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollTo("#experience");
+            }}
+          >
+            Experience
+          </a>
+          <a
+            href="#contact"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollTo("#contact");
+            }}
+          >
+            Contact
+          </a>
         </div>
       </nav>
 
@@ -561,17 +1011,17 @@ export default function PortfolioExperience() {
               <span>SYSTEM CHRONO // SCROLL EXPLORATION</span>
             </div>
             <div className="rail-steps">
-              <div className="rail-step">
+              <div className="rail-step step-1">
                 <span className="rail-step-num">01</span>
                 <span className="rail-step-text">Architecture</span>
               </div>
               <span className="rail-step-divider" />
-              <div className="rail-step">
+              <div className="rail-step step-2">
                 <span className="rail-step-num">02</span>
                 <span className="rail-step-text">AI Systems</span>
               </div>
               <span className="rail-step-divider" />
-              <div className="rail-step">
+              <div className="rail-step step-3">
                 <span className="rail-step-num">03</span>
                 <span className="rail-step-text">Shipped Impact</span>
               </div>
@@ -832,6 +1282,18 @@ export default function PortfolioExperience() {
               );
             })}
           </div>
+
+          {/* Shopify Capability Highlight Banner */}
+          <div className="shopify-highlight-banner" data-reveal>
+            <div className="shopify-badge">
+              <ShoppingBag size={14} />
+              <span>Shopify Capability Highlight</span>
+            </div>
+            <h3>Shopify Store Development</h3>
+            <p>
+              Shopify Store Development — Built the Shopify store for Lookmefy and currently expanding my knowledge of the Shopify ecosystem.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -851,10 +1313,13 @@ export default function PortfolioExperience() {
                 </div>
                 <h3>AI Engineer Intern</h3>
                 <ul>
-                  <li>Worked on AI-integrated solutions and automation workflows for e-commerce operations.</li>
-                  <li>Collaborated with development teams on API integration, data handling, and workflow optimization.</li>
-                  <li>Contributed to frontend and backend development using React.js, Node.js, and MongoDB.</li>
-                  <li>Participated in debugging, testing, and improving system performance and user experience.</li>
+                  <li>Co-developed Lookmefy and Skillomate with a team.</li>
+                  <li>Built the Shopify store for Lookmefy.</li>
+                  <li>Developed Android and iOS mobile applications and handled REST API integration with mobile applications.</li>
+                  <li>Implemented RAG workflows and trained and evaluated AI models for intelligent product features.</li>
+                  <li>Developed frontend and backend features using React.js, Node.js, and MongoDB.</li>
+                  <li>Managed deployment and maintenance using AWS, Vercel, Netlify, and Railway.</li>
+                  <li>Debugged and tested applications to improve reliability and performance.</li>
                 </ul>
               </article>
             </div>
@@ -865,12 +1330,55 @@ export default function PortfolioExperience() {
       <section className="section" id="projects">
         <div className="section-inner">
           <div className="section-header" data-reveal>
-            <span className="section-kicker">Projects</span>
-            <h2 className="section-title">Case studies with depth, motion, and proof.</h2>
+            <span className="section-kicker">Projects &amp; Case Studies</span>
+            <h2 className="section-title">Verified engineering projects with depth, architecture, and proof.</h2>
+            <p className="section-copy">
+              Explore hands-on AI companions, inspection pipelines, and full-stack platforms with detailed problem statements and implementation evidence.
+            </p>
           </div>
+
+          {/* Interactive Category Filter Tabs */}
+          <div className="project-filters" data-reveal>
+            <button
+              type="button"
+              className={`filter-btn ${selectedCategory === "all" ? "active" : ""}`}
+              onClick={() => setSelectedCategory("all")}
+            >
+              All Projects <span className="filter-count">{categoryCounts.all}</span>
+            </button>
+            <button
+              type="button"
+              className={`filter-btn ${selectedCategory === "featured" ? "active" : ""}`}
+              onClick={() => setSelectedCategory("featured")}
+            >
+              Featured &amp; Commercial <span className="filter-count">{categoryCounts.featured}</span>
+            </button>
+            <button
+              type="button"
+              className={`filter-btn ${selectedCategory === "ai" ? "active" : ""}`}
+              onClick={() => setSelectedCategory("ai")}
+            >
+              AI &amp; Vision <span className="filter-count">{categoryCounts.ai}</span>
+            </button>
+            <button
+              type="button"
+              className={`filter-btn ${selectedCategory === "fullstack" ? "active" : ""}`}
+              onClick={() => setSelectedCategory("fullstack")}
+            >
+              Full-Stack &amp; Systems <span className="filter-count">{categoryCounts.fullstack}</span>
+            </button>
+            <button
+              type="button"
+              className={`filter-btn ${selectedCategory === "hackathon" ? "active" : ""}`}
+              onClick={() => setSelectedCategory("hackathon")}
+            >
+              Hackathons <span className="filter-count">{categoryCounts.hackathon}</span>
+            </button>
+          </div>
+
           <div className="projects-grid">
-            {projects.map((project, index) => (
-              <article className="project-card" key={project.title}>
+            {filteredProjects.map((project, index) => (
+              <article className="project-card" key={project.id}>
                 <div className="project-index" aria-hidden="true">
                   0{index + 1}
                 </div>
@@ -878,10 +1386,22 @@ export default function PortfolioExperience() {
                   <SceneBlock variant={project.glyph} />
                 </div>
                 <div className="project-body">
-                  <span className="project-badge">
-                    <Trophy size={14} />
-                    {project.badge}
-                  </span>
+                  <div className="project-card-header">
+                    <span className="project-badge">
+                      <Trophy size={14} />
+                      {project.badge}
+                    </span>
+                    <span
+                      className={`demo-status-pill ${
+                        project.demoStatus === "Public Platform" || project.demoStatus === "Public Demo" || project.demoStatus === "Open Codebase"
+                          ? "public"
+                          : "request"
+                      }`}
+                    >
+                      <span className="status-dot" />
+                      {project.demoStatus}
+                    </span>
+                  </div>
                   <h3>{project.title}</h3>
                   <p>{project.summary}</p>
                   <ul className="project-points">
@@ -895,22 +1415,50 @@ export default function PortfolioExperience() {
                     ))}
                   </div>
                   <div className="project-actions">
+                    {project.demoUrl && (
+                      <MagneticButton
+                        ariaLabel={`Visit website for ${project.title}`}
+                        className="primary"
+                        href={project.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Globe size={15} />
+                        Visit Website
+                      </MagneticButton>
+                    )}
                     <MagneticButton
-                      ariaLabel={`Open GitHub for ${project.title}`}
-                      className="secondary"
-                      href={project.github || "https://github.com/Arslan93"}
+                      ariaLabel={`View detailed case study for ${project.title}`}
+                      className={project.demoUrl ? "secondary" : "primary"}
+                      onClick={() => setActiveCaseStudy(project)}
                     >
-                      <FaGithub size={16} />
-                      GitHub
+                      <BookOpen size={15} />
+                      Case Study
                     </MagneticButton>
-                    <MagneticButton
-                      ariaLabel={`Discuss live demo for ${project.title}`}
-                      className="secondary"
-                      href="#contact"
-                    >
-                      <ExternalLink size={16} />
-                      Live Demo
-                    </MagneticButton>
+                    {project.github && (
+                      <MagneticButton
+                        ariaLabel={`Open GitHub for ${project.title}`}
+                        className="secondary"
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <FaGithub size={15} />
+                        GitHub
+                      </MagneticButton>
+                    )}
+                    {!project.demoUrl && !project.github && (
+                      <MagneticButton
+                        ariaLabel={`Inquire about demo for ${project.title}`}
+                        className="secondary"
+                        onClick={() => {
+                          setActiveCaseStudy(project);
+                        }}
+                      >
+                        <ExternalLink size={15} />
+                        Demo Info
+                      </MagneticButton>
+                    )}
                   </div>
                 </div>
               </article>
@@ -922,8 +1470,8 @@ export default function PortfolioExperience() {
       <section className="section achievements-section" aria-label="Achievements">
         <div className="section-inner">
           <div className="section-header" data-reveal>
-            <span className="section-kicker">Achievements</span>
-            <h2 className="section-title">Recognition from national-level product sprints.</h2>
+            <span className="section-kicker">Achievements &amp; Recognition</span>
+            <h2 className="section-title">Verified recognition from competitive product sprints.</h2>
           </div>
         </div>
         <div className="marquee" data-reveal>
@@ -944,8 +1492,8 @@ export default function PortfolioExperience() {
             <span className="section-kicker">Why it stands out</span>
             <h2 className="section-title">Motion with purpose, not just decoration.</h2>
             <p className="section-copy">
-              The page now uses scroll progress as the controller: every reveal, rotation, and case-study
-              entrance can be played forward or backward by the visitor.
+              The page uses scroll progress as the controller: every reveal, rotation, and case-study
+              entrance can be played forward or backward by the visitor without breaking performance.
             </p>
           </div>
           <div className="signal-list">
@@ -986,56 +1534,89 @@ export default function PortfolioExperience() {
             </article>
             <article className="contact-panel" data-reveal>
               <div className="contact-content">
-                <span className="section-kicker">Contact</span>
-                <h2>Let&apos;s build something</h2>
+                <span className="section-kicker">Contact &amp; Collaboration</span>
+                <h2>Let&apos;s build something practical</h2>
                 <p>
                   Available for AI workflows, full-stack product builds, e-commerce automation, and fast
                   prototype collaboration.
                 </p>
                 <ul className="contact-list">
                   <li>
-                    <a href="mailto:arslanmansoori93@gmail.com">
+                    <a
+                      href="mailto:arslanmansoori93@gmail.com?subject=Project%20Inquiry%20-%20Arslan%27s%20Portfolio"
+                      title="Send email to Arslan"
+                    >
                       <Mail size={18} />
                       arslanmansoori93@gmail.com
                     </a>
+                    <button
+                      type="button"
+                      onClick={copyEmail}
+                      className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 ml-2 px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 transition-colors"
+                      aria-label="Copy email address"
+                    >
+                      <Copy size={13} /> Copy
+                    </button>
                   </li>
                   <li>
-                    <a href="tel:+919131045507">
+                    <a href="tel:+919131045507" title="Call Arslan">
                       <Phone size={18} />
                       +91 9131045507
                     </a>
                   </li>
                   <li>
-                    <a href="https://github.com/Arslan93">
+                    <a
+                      href="https://github.com/Arslan93"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Arslan's GitHub Profile"
+                    >
                       <FaGithub size={18} />
                       github.com/Arslan93
                     </a>
                   </li>
                   <li>
-                    <a href="https://linkedin.com/in/arslan-ali-mansoori-bb6237331">
+                    <a
+                      href="https://linkedin.com/in/arslan-ali-mansoori-bb6237331"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Arslan's LinkedIn Profile"
+                    >
                       <FaLinkedinIn size={18} />
                       linkedin.com/in/arslan-ali-mansoori-bb6237331
                     </a>
                   </li>
                 </ul>
                 <div className="contact-actions">
-                  <a className="icon-link magnetic" href="mailto:arslanmansoori93@gmail.com" aria-label="Email Arslan">
+                  <a
+                    className="icon-link magnetic"
+                    href="mailto:arslanmansoori93@gmail.com?subject=Project%20Inquiry%20-%20Arslan%27s%20Portfolio"
+                    aria-label="Email Arslan"
+                  >
                     <Mail size={19} />
                   </a>
-                  <a className="icon-link magnetic" href="https://github.com/Arslan93" aria-label="Open GitHub">
+                  <a
+                    className="icon-link magnetic"
+                    href="https://github.com/Arslan93"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Open GitHub"
+                  >
                     <FaGithub size={19} />
                   </a>
                   <a
                     aria-label="Open LinkedIn"
                     className="icon-link magnetic"
                     href="https://linkedin.com/in/arslan-ali-mansoori-bb6237331"
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
                     <FaLinkedinIn size={19} />
                   </a>
                   <a
                     aria-label="Download resume"
                     className="icon-link magnetic"
-                    download
+                    download="Arslan_Ali_Mansoori_Resume.pdf"
                     href="/arslan-ali-mansoori-resume.pdf"
                   >
                     <Download size={19} />
@@ -1052,6 +1633,156 @@ export default function PortfolioExperience() {
           Designed as a cinematic AI portfolio with reduced-motion support and deploy-ready assets.
         </p>
       </section>
+
+      {/* Case Study Modal Dialog */}
+      {activeCaseStudy && (
+        <div
+          className="modal-overlay"
+          onClick={() => setActiveCaseStudy(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-case-study-title"
+        >
+          <div
+            className="case-study-dialog"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className="modal-close-btn"
+              onClick={() => setActiveCaseStudy(null)}
+              aria-label="Close case study dialog"
+              type="button"
+            >
+              <X size={20} />
+            </button>
+
+            <span className="case-study-badge">
+              <Trophy size={14} />
+              {activeCaseStudy.badge}
+            </span>
+            <h3 id="modal-case-study-title" className="case-study-title">
+              {activeCaseStudy.title}
+            </h3>
+            <p className="case-study-summary">{activeCaseStudy.summary}</p>
+
+            <div className="case-study-grid">
+              <div className="case-study-card">
+                <h4>
+                  <Shield size={16} /> Problem Statement
+                </h4>
+                <p>{activeCaseStudy.caseStudy.problem}</p>
+              </div>
+
+              <div className="case-study-card">
+                <h4>
+                  <Zap size={16} /> Proposed Solution
+                </h4>
+                <p>{activeCaseStudy.caseStudy.solution}</p>
+              </div>
+
+              <div className="case-study-card full-width">
+                <h4>
+                  <Layers size={16} /> System Architecture &amp; Tech Stack
+                </h4>
+                <p>{activeCaseStudy.caseStudy.architecture}</p>
+                <div className="tech-pills" style={{ marginTop: "0.8rem" }}>
+                  {activeCaseStudy.tech.map((item) => (
+                    <span key={item}>{item}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="case-study-card">
+                <h4>
+                  <CheckCircle2 size={16} /> Key Implemented Features
+                </h4>
+                <ul>
+                  {activeCaseStudy.caseStudy.keyFeatures.map((feature) => (
+                    <li key={feature}>{feature}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="case-study-card">
+                <h4>
+                  <BrainCircuit size={16} /> My Contribution
+                </h4>
+                <p>{activeCaseStudy.caseStudy.contribution}</p>
+              </div>
+
+              <div className="case-study-card">
+                <h4>
+                  <Code2 size={16} /> Technical Challenges
+                </h4>
+                <ul>
+                  {activeCaseStudy.caseStudy.technicalChallenges.map((challenge) => (
+                    <li key={challenge}>{challenge}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="case-study-card">
+                <h4>
+                  <Trophy size={16} /> Verified Proof &amp; Outcome
+                </h4>
+                <p>{activeCaseStudy.caseStudy.evidence}</p>
+              </div>
+            </div>
+
+            <div className="case-study-footer">
+              <div className="demo-status-pill public">
+                <span className="status-dot" />
+                <span>{activeCaseStudy.demoStatus}</span>
+              </div>
+              <div className="case-study-footer-actions">
+                {activeCaseStudy.demoUrl && (
+                  <MagneticButton
+                    ariaLabel={`Visit website for ${activeCaseStudy.title}`}
+                    className="primary"
+                    href={activeCaseStudy.demoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Globe size={15} />
+                    Visit Website
+                  </MagneticButton>
+                )}
+                {activeCaseStudy.github && (
+                  <MagneticButton
+                    ariaLabel={`Open GitHub repository for ${activeCaseStudy.title}`}
+                    className="secondary"
+                    href={activeCaseStudy.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <FaGithub size={15} />
+                    GitHub
+                  </MagneticButton>
+                )}
+                <MagneticButton
+                  ariaLabel={`Discuss ${activeCaseStudy.title}`}
+                  className={activeCaseStudy.demoUrl ? "secondary" : "primary"}
+                  onClick={() => {
+                    setActiveCaseStudy(null);
+                    scrollTo("#contact");
+                  }}
+                >
+                  <Mail size={15} />
+                  Discuss Project
+                </MagneticButton>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Copy Toast Notice */}
+      {toastMessage && (
+        <div className="toast-notice" role="status" aria-live="polite">
+          <Check size={18} color="#10b981" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
     </main>
   );
 }
