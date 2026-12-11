@@ -1,741 +1,216 @@
 "use client";
 
 import {
-  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
+  Award,
+  BadgeCheck,
   BookOpen,
   BrainCircuit,
+  Briefcase,
   Check,
-  CheckCircle2,
-  Cloud,
   Code2,
   Copy,
-  Database,
+  Cpu,
   Download,
   ExternalLink,
-  Globe,
+  FileText,
   GraduationCap,
-  Layers,
   Mail,
-  Menu,
   MapPin,
+  Medal,
+  Menu,
   Phone,
   Rocket,
-  Shield,
-  ShoppingBag,
-  Smartphone,
+  Send,
   Sparkles,
-  Stars,
   Trophy,
+  User,
   X,
-  Zap,
 } from "lucide-react";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa6";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
-import { motion, useMotionValue, useSpring } from "framer-motion";
-import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import CaseStudyModal from "./portfolio/CaseStudyModal";
+import {
+  achievements,
+  certifications,
+  contact,
+  education,
+  experience,
+  profile,
+  projects,
+  services,
+  skills,
+  stats,
+} from "./portfolio/data";
+import type { Project } from "./portfolio/data";
+import { HoloBrain, HoloCore, HoloGlobe, HoloPlatform, Starfield } from "./portfolio/holo";
+import { usePrefersReducedMotion } from "./portfolio/hooks";
+import { TechIcon, techStack } from "./portfolio/icons";
+import Intro from "./portfolio/Intro";
+import ProjectArt from "./portfolio/ProjectArt";
+import { SectionHeading, Typewriter } from "./portfolio/ui";
 
-const HeroCoreScene = lazy(() => import("./scenes/HeroCoreScene"));
-const MiniGlyphScene = lazy(() => import("./scenes/MiniGlyphScene"));
+const navItems = [
+  { id: "top", label: "Home" },
+  { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "services", label: "Services" },
+  { id: "projects", label: "Projects" },
+  { id: "journey", label: "Journey" },
+  { id: "tech-stack", label: "Tech Stack" },
+  { id: "contact", label: "Contact" },
+];
 
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+const focusAreas = ["RAG systems", "computer vision pipelines", "AI-powered web apps", "Android & iOS features", "LLM desktop assistants"];
 
-function subscribeToReducedMotion(onStoreChange: () => void) {
-  const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
-  mediaQuery.addEventListener("change", onStoreChange);
-  return () => mediaQuery.removeEventListener("change", onStoreChange);
-}
+const showcase = projects.filter((project) => project.kind !== "more");
+const more = projects.filter((project) => project.kind === "more");
+const statIcons = [Rocket, Code2, Trophy, BadgeCheck];
+const rankIcons = [Trophy, Award, Medal];
 
-function usePrefersReducedMotion() {
-  return useSyncExternalStore(
-    subscribeToReducedMotion,
-    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
-    () => false,
+const liveLinks = [
+  { tag: "Live", label: "lookmefy.in", sub: "Virtual try-on platform", href: "https://lookmefy.in/" },
+  { tag: "Live", label: "skillomate.in", sub: "AI learning platform", href: "https://skillomate.in/" },
+  { tag: "Code", label: "Arslan93/Sera-", sub: "SERA desktop assistant", href: "https://github.com/Arslan93/Sera-" },
+  { tag: "Code", label: "Arslan93/DeepGuard-", sub: "AI media detection", href: "https://github.com/Arslan93/DeepGuard-" },
+  { tag: "Code", label: "Arslan93/AeroInspect-AI", sub: "Drone crack detection", href: "https://github.com/Arslan93/AeroInspect-AI" },
+  { tag: "Profile", label: "github.com/Arslan93", sub: "All repositories", href: "https://github.com/Arslan93" },
+];
+
+const orbitIcons = ["Python", "TypeScript", "React", "TensorFlow", "Docker", "MongoDB"];
+
+/** Corner-bracket frame used around portraits and holograms. */
+function Frame({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`frame ${className}`}>
+      {children}
+      <span className="frame-tag frame-tag-a">&lt;/&gt;</span>
+      <span className="frame-tag frame-tag-b">{"{ }"}</span>
+      <span className="frame-tag frame-tag-c">AI</span>
+    </div>
   );
 }
 
-export interface ProjectCaseStudy {
-  problem: string;
-  solution: string;
-  architecture: string;
-  keyFeatures: string[];
-  contribution: string;
-  technicalChallenges: string[];
-  evidence: string;
-}
-
-export interface Project {
-  id: string;
-  title: string;
-  category: "featured" | "ai" | "fullstack" | "hackathon";
-  categoryLabel: string;
-  badge: string;
-  glyph:
-    | "sera"
-    | "detector"
-    | "aircraft"
-    | "sustainability"
-    | "lookmefy"
-    | "skillomate"
-    | "vault"
-    | "cleanvision";
-  summary: string;
-  points: string[];
-  tech: string[];
-  github?: string;
-  demoStatus: "Public Platform" | "Public Demo" | "Demo on Request" | "Confidential / Demo on Request" | "Open Codebase";
-  demoUrl?: string;
-  caseStudy: ProjectCaseStudy;
-}
-
-const skills = [
-  {
-    title: "Programming Languages",
-    icon: Code2,
-    items: ["JavaScript", "Python", "Java"],
-  },
-  {
-    title: "Frontend Development",
-    icon: Sparkles,
-    items: ["React.js", "HTML5", "CSS3", "Tailwind CSS"],
-  },
-  {
-    title: "Backend and APIs",
-    icon: Zap,
-    items: ["Node.js", "REST APIs"],
-  },
-  {
-    title: "Databases",
-    icon: Database,
-    items: ["MongoDB", "MySQL"],
-  },
-  {
-    title: "Artificial Intelligence & ML",
-    icon: BrainCircuit,
-    items: [
-      "Retrieval-Augmented Generation (RAG)",
-      "AI model training and evaluation",
-      "AI API integration",
-      "Prompt engineering",
-    ],
-  },
-  {
-    title: "Mobile Development",
-    icon: Smartphone,
-    items: [
-      "Android application development",
-      "iOS application development",
-      "REST API integration with mobile applications",
-    ],
-  },
-  {
-    title: "Cloud, Deployment & Tools",
-    icon: Cloud,
-    items: ["AWS", "Vercel", "Netlify", "Railway", "Git", "GitHub"],
-  },
-  {
-    title: "E-commerce",
-    icon: ShoppingBag,
-    items: [
-      "Shopify store development",
-      "Shopify store configuration and customization",
-      "Shopify — Currently Learning",
-    ],
-  },
-];
-
-const projects: Project[] = [
-  {
-    id: "lookmefy",
-    title: "Lookmefy — AI-Powered Virtual Try-On Fashion Platform",
-    category: "featured",
-    categoryLabel: "AI / E-commerce / Full-Stack",
-    badge: "Internship Co-Development // Shippoz",
-    glyph: "lookmefy",
-    summary:
-      "An AI-powered fashion platform focused on virtual try-on experiences. I co-developed the platform with my team during my AI Engineer internship at Shippoz and built its Shopify store.",
-    points: [
-      "Shopify store development, catalog setup, and store configuration.",
-      "Frontend and backend development in active collaboration with my team.",
-      "Integration with backend REST APIs and virtual try-on AI features where supported by the implementation.",
-      "Deployment, debugging, and continuous maintenance.",
-    ],
-    tech: ["Shopify", "React.js", "Node.js", "AI Integration", "REST APIs", "Tailwind CSS"],
-    demoStatus: "Public Platform",
-    demoUrl: "https://lookmefy.in/",
-    caseStudy: {
-      problem:
-        "Online fashion shoppers face fit and styling uncertainty, causing high return rates and cart abandonment in digital e-commerce.",
-      solution:
-        "An AI-powered fashion platform focused on virtual try-on experiences paired with a dedicated Shopify store, enabling shoppers to visualize apparel digitally before checkout.",
-      architecture:
-        "Modular full-stack web architecture integrating a React.js client, backend REST services, virtual try-on AI endpoints, and an official Shopify e-commerce storefront.",
-      keyFeatures: [
-        "AI virtual try-on workflow for apparel preview",
-        "Official Shopify store development and catalog configuration",
-        "Frontend interface and responsive mobile navigation",
-        "Backend REST API integration and deployment workflows",
-      ],
-      contribution:
-        "Built the Shopify store for Lookmefy, co-developed frontend and backend features with the team, integrated backend REST APIs and AI features where supported by the implementation, and managed deployment and maintenance.",
-      technicalChallenges: [
-        "Configuring intuitive Shopify store navigation and synchronized product catalogs.",
-        "Connecting frontend client components cleanly to asynchronous AI virtual try-on API endpoints.",
-      ],
-      evidence:
-        "Verified production platform accessible at lookmefy.in, co-developed during AI Engineer internship at Shippoz.",
-    },
-  },
-  {
-    id: "skillomate",
-    title: "Skillomate — AI-Powered Learning Platform",
-    category: "featured",
-    categoryLabel: "AI / EdTech / Full-Stack",
-    badge: "Internship Co-Development // Shippoz",
-    glyph: "skillomate",
-    summary:
-      "An AI learning platform offering short, expert-led courses. I co-developed the platform with my team during my AI Engineer internship at Shippoz.",
-    points: [
-      "Frontend and backend development using React.js, Node.js, and MongoDB.",
-      "REST API integration connecting frontend features with backend services.",
-      "AI integration and RAG workflows implemented for course learning support.",
-      "Android and iOS app development where applicable, alongside deployment and maintenance.",
-    ],
-    tech: ["React.js", "Node.js", "MongoDB", "RAG Workflows", "Android", "iOS", "REST APIs"],
-    demoStatus: "Public Platform",
-    demoUrl: "https://skillomate.in/",
-    caseStudy: {
-      problem:
-        "Learners seek concise, expert-led courses without committing to overly lengthy curricula or lacking interactive learning assistance.",
-      solution:
-        "An AI learning platform offering short, expert-led courses reinforced by intelligent RAG workflows and accessible via web and mobile apps.",
-      architecture:
-        "Cross-platform architecture featuring React.js web client, Android/iOS mobile applications, Node.js REST API services, MongoDB database, and RAG query pipeline.",
-      keyFeatures: [
-        "Short, bite-sized expert-led course delivery system",
-        "RAG workflows providing contextual AI course assistance",
-        "Android and iOS cross-platform mobile access",
-        "REST API integration for authentication and course data",
-      ],
-      contribution:
-        "Co-developed frontend and backend features with the team, integrated REST APIs, implemented AI and RAG workflows, developed Android and iOS applications where applicable, and handled deployment, debugging, and maintenance.",
-      technicalChallenges: [
-        "Synchronizing REST API schemas and state reliably across web, Android, and iOS clients.",
-        "Optimizing prompt retrieval context in RAG workflows to deliver fast, accurate course insights.",
-      ],
-      evidence:
-        "Verified public platform live at skillomate.in, co-developed during AI Engineer internship at Shippoz.",
-    },
-  },
-  {
-    id: "aeroinspect",
-    title: "AeroInspect AI",
-    category: "ai",
-    categoryLabel: "AI & Defect Detection",
-    badge: "Aviation Inspection & Reporting",
-    glyph: "aircraft",
-    summary: "AI-assisted aircraft surface inspection platform engineered for structural defect tracking and automated compliance reporting.",
-    points: [
-      "Built automated PDF inspection report generation pipeline for aircraft engineers.",
-      "Designed interactive defect history dashboard with audit timelines and categorization.",
-      "Focused on aviation maintenance standards, usability, and reproducible defect logs.",
-    ],
-    tech: ["React.js", "AI Inspection APIs", "PDF Generation", "Dashboard Architecture"],
-    github: "https://github.com/Arslan93/AeroInspect-AI",
-    demoStatus: "Demo on Request",
-    caseStudy: {
-      problem: "Aviation maintenance technicians spend hours manually compiling photo logs and inspection reports for airworthiness compliance.",
-      solution: "A centralized inspection dashboard that processes defect imagery, tracks component service logs, and produces regulatory-ready PDF reports.",
-      architecture: "React client with client/server PDF generation pipeline and structured metadata storage.",
-      keyFeatures: [
-        "Automated PDF report engine with custom aircraft component schemas",
-        "Component defect history tracking with visual severity markers",
-        "Searchable log repository for scheduled maintenance intervals",
-        "High-density inspection image zoom and markup review",
-      ],
-      contribution: "Developed entire PDF export pipeline, history dashboard, and inspection data workflow.",
-      technicalChallenges: [
-        "Generating pixel-perfect multi-page PDFs with embedded defect crops and metadata on the fly.",
-        "Optimizing client memory consumption during deep inspection gallery reviews.",
-      ],
-      evidence: "Complete project repository available on GitHub (Arslan93/AeroInspect-AI).",
-    },
-  },
-  {
-    id: "deepguard",
-    title: "DeepGuard - AI Photo Detector",
-    category: "hackathon",
-    categoryLabel: "Hackathons & Vision",
-    badge: "National Finalist, IIM Indore Hackathon",
-    glyph: "detector",
-    summary: "AI-powered image analysis platform designed for digital tampering detection, visual anomalies, and photo verification.",
-    points: [
-      "Developed responsive React.js frontend and rapid inspection workflow system.",
-      "Integrated vision AI inference APIs for anomaly localization and integrity scoring.",
-      "Validated under competitive pressure, earning National Finalist recognition at IIM Indore.",
-    ],
-    tech: ["React.js", "AI APIs", "Computer Vision", "Tailwind CSS", "REST APIs"],
-    github: "https://github.com/Arslan93/DeepGuard-",
-    demoStatus: "Demo on Request",
-    caseStudy: {
-      problem: "Rapid proliferation of manipulated media and synthetic digital alterations makes visual content authenticity difficult to assess for non-technical users.",
-      solution: "A lightweight cloud-assisted inspection dashboard that batches image analysis and presents clear visual heatmaps of tampering probability.",
-      architecture: "React single-page application with modular file upload pipeline connecting to forensic vision API endpoints.",
-      keyFeatures: [
-        "Multi-image batch upload with instant thumbnail preview",
-        "Visual inspection heatmap overlay identifying altered regions",
-        "Authenticity confidence scoring matrix",
-        "Exportable verification summary report",
-      ],
-      contribution: "Engineered frontend workflow, API orchestration, and hackathon prototype presentation.",
-      technicalChallenges: [
-        "Maintaining smooth UI responsiveness while handling high-resolution image uploads.",
-        "Designing intuitive visual indicators for probability distributions without overwhelming users.",
-      ],
-      evidence: "Selected as National Finalist at the prestigious IIM Indore Hackathon with live evaluated prototype.",
-    },
-  },
-  {
-    id: "sera",
-    title: "SERA - Personal AI Desktop Companion",
-    category: "ai",
-    categoryLabel: "AI & Desktop Automation",
-    badge: "Personal AI & Desktop Automation",
-    glyph: "sera",
-    summary: "Modular personal AI desktop companion with hands-free voice control, autonomous task execution, and real-time PC automation.",
-    points: [
-      "Autonomous agentic loop with Groq LLM fallback cascade and resilient error recovery.",
-      "FastAPI backend with real-time WebSockets and local system automation hooks.",
-      "Hands-free 'Hey Sera' wake-word activation, Whisper STT, and Edge Neural voice synthesis.",
-    ],
-    tech: ["Python", "FastAPI", "React 18", "Groq AI", "WebSockets", "Whisper STT"],
-    github: "https://github.com/Arslan93/Sera-",
-    demoStatus: "Open Codebase",
-    caseStudy: {
-      problem: "Developers and power users waste time navigating disconnected browser windows, terminals, and web AI tools for simple OS and developer workflows.",
-      solution: "A single unified desktop companion executing system tasks, code inspection, and natural voice workflows locally.",
-      architecture: "React 18 radial UI communicating over bidirectional WebSockets to an asynchronous FastAPI daemon with fallback routing between local models and high-throughput Groq APIs.",
-      keyFeatures: [
-        "Hands-free 'Hey Sera' wake-word detection",
-        "Groq LLM fallback cascade with automatic retry logic",
-        "Desktop automation hooks for window and command management",
-        "Bidirectional WebSocket telemetry and event stream",
-      ],
-      contribution: "Designed the system architecture, built the FastAPI backend and WebSocket event stream, integrated Whisper STT / Edge Neural TTS, and created the responsive React dashboard with radial telemetry.",
-      technicalChallenges: [
-        "Eliminating audio buffer latency during continuous microphone listening.",
-        "Preventing infinite agent loops when parsing unexpected OS command errors.",
-      ],
-      evidence: "Open source repository on GitHub (Arslan93/Sera-) with reproducible local desktop runner instructions.",
-    },
-  },
-  {
-    id: "sustainability",
-    title: "Sustainability Development System",
-    category: "hackathon",
-    categoryLabel: "Hackathons & Analytics",
-    badge: "Runner-Up, Sage University Hackathon",
-    glyph: "sustainability",
-    summary: "Smart environmental telemetry and resource visualization platform supporting real-time ecological decision-making.",
-    points: [
-      "Integrated real-time APIs for telemetry data handling, air quality, and resource tracking.",
-      "Engineered dynamic interactive dashboards with decision-support analytics.",
-      "Secured Runner-Up recognition at the Sage University National Hackathon.",
-    ],
-    tech: ["React.js", "Realtime Data", "Data Visualization", "REST APIs"],
-    github: "https://github.com/Arslan93",
-    demoStatus: "Demo on Request",
-    caseStudy: {
-      problem: "Fragmented municipal environmental data prevents rapid response to pollution spikes and resource inefficiencies.",
-      solution: "An aggregated telemetry dashboard visualizing air quality indices, emissions patterns, and automated alert triggers.",
-      architecture: "Event-driven React dashboard parsing time-series sensor feeds and rendering responsive chart cards.",
-      keyFeatures: [
-        "Real-time sensor telemetry and environmental index charts",
-        "Pollution trend analytics with comparative historical baselines",
-        "Visual alert indicators for hazardous resource thresholds",
-        "Decision-support matrix for municipal resource allocation",
-      ],
-      contribution: "Engineered frontend data visualizers, API ingestion, and live competition presentation.",
-      technicalChallenges: [
-        "Normalizing heterogeneous data streams from multiple environmental sensor formats.",
-        "Designing responsive charts that remain readable on low-resolution displays.",
-      ],
-      evidence: "Runner-Up finish at Sage University Hackathon with live evaluated prototype.",
-    },
-  },
-  {
-    id: "laxvault",
-    title: "LaxVault - Legal Records Dashboard",
-    category: "fullstack",
-    categoryLabel: "Security & Full-Stack",
-    badge: "Legal Tech & Encrypted Records",
-    glyph: "vault",
-    summary: "Security-focused dashboard for legal practitioners featuring encrypted client case files and role-based access management.",
-    points: [
-      "Engineered secure case record management interfaces and confidential matter timelines.",
-      "Implemented strict role-based access control (RBAC) to safeguard sensitive client documents.",
-      "Designed audit trail visualization to track document access and compliance histories.",
-    ],
-    tech: ["React.js", "Node.js", "MongoDB", "Data Encryption", "RBAC"],
-    github: "https://github.com/Arslan93",
-    demoStatus: "Demo on Request",
-    caseStudy: {
-      problem: "Independent lawyers manage sensitive client records across insecure channels, risking confidentiality breaches.",
-      solution: "A private, encrypted client portal restricting document visibility by case authorization.",
-      architecture: "Full-stack dashboard with field-level encryption protocols and granular permission tokens.",
-      keyFeatures: [
-        "Encrypted document storage with tamper-evident metadata",
-        "Role-based access controls for senior counsel, associates, and clients",
-        "Audit activity logs documenting every file retrieval and update",
-        "Interactive case timeline tracker for court hearing dates",
-      ],
-      contribution: "Architected security workflows, client case timeline UI, and permission check logic.",
-      technicalChallenges: [
-        "Ensuring zero performance penalty when filtering large sets of encrypted case records.",
-        "Designing an intuitive legal matter overview for non-technical practitioners.",
-      ],
-      evidence: "Working prototype and architecture documentation available on request.",
-    },
-  },
-  {
-    id: "cleanvision",
-    title: "CleanVision India - Civic AI Monitoring",
-    category: "ai",
-    categoryLabel: "Civic AI & Vision",
-    badge: "Civic AI & Image Classification",
-    glyph: "cleanvision",
-    summary: "Civic platform utilizing computer vision to classify community waste hotspots and route cleanup reports to municipal teams.",
-    points: [
-      "Designed citizen reporting interface with automated geo-location and photo capture.",
-      "Integrated vision classification pipeline to identify waste category and severity.",
-      "Created municipal dispatch dashboard with incident prioritization and status tracking.",
-    ],
-    tech: ["React.js", "FastAPI", "AI Image Classification", "Geo-Location", "Civic Tech"],
-    github: "https://github.com/Arslan93",
-    demoStatus: "Demo on Request",
-    caseStudy: {
-      problem: "Municipal cleanup crews lack real-time visibility into illegal dumping hotspots and trash accumulation.",
-      solution: "A mobile-first web app allowing citizens to snap photos that AI automatically categorizes and geocodes for municipal dispatch.",
-      architecture: "React PWA client sending geo-tagged imagery to a FastAPI inference service that routes tickets.",
-      keyFeatures: [
-        "One-tap photo reporting with automatic GPS geotagging",
-        "Automated AI image classification of waste type (organic, plastic, debris)",
-        "Map-based incident cluster view for municipal dispatch routing",
-        "Citizen status tracking from reported to cleaned",
-      ],
-      contribution: "Developed end-to-end prototype, AI classification pipeline connection, and citizen reporting UI.",
-      technicalChallenges: [
-        "Ensuring reliable image uploads in areas with poor cellular data connectivity.",
-        "Calibrating classification confidence thresholds to prevent false incident dispatch.",
-      ],
-      evidence: "Demonstration prototype and technical architecture available on request.",
-    },
-  },
-];
-
-const achievements = [
-  "National Finalist — DeepGuard (IIM Indore Hackathon)",
-  "Runner-Up — Sustainability Development System (Sage University Hackathon)",
-  "National Competitor — Multiple National-Level Hackathons & Innovation Challenges",
-  "AI Engineer Intern — Shippoz E-commerce Automation Workflows",
-  "Practical Deployments — AI Inspection, Defect Detection & Enterprise Dashboards",
-];
-
-const scrollScenes = [
-  {
-    label: "01 / Architecture",
-    subtitle: "VISUAL COMPUTING // 3D WEBGL",
-    title: "A 3D portfolio engineered like a high-performance product demo.",
-    copy: "Interactive WebGL shaders, GPU-accelerated meshes, and fluid scroll-linked physics synchronized with Lenis and GSAP.",
-    stat: "3D",
-    step: "STAGE 01 / 03",
-    metrics: [
-      { val: "Three.js", label: "3D RUNTIME" },
-      { val: "R3F Shaders", label: "VISUAL PIPELINE" },
-      { val: "Scroll-Linked", label: "ORCHESTRATION" },
-    ],
-    logs: [
-      "INITIALIZING_3D_CORE: READY [DETERMINISTIC MESH]",
-      "GPU_ACCELERATION: ACTIVE // POSTPROCESSING COMPOSER",
-    ],
-    tags: ["Three.js & R3F", "GLSL Shaders", "ScrollTrigger", "WebGL 2.0"],
-  },
-  {
-    label: "02 / Systems",
-    subtitle: "AI & AUTOMATION // FULL-STACK",
-    title: "AI, automation, and full-stack work move in one unified flow.",
-    copy: "Building agentic workflows, vision inspection pipelines, and robust backend APIs that execute real-world tasks.",
-    stat: "AI",
-    step: "STAGE 02 / 03",
-    metrics: [
-      { val: "Agentic Loop", label: "INTELLIGENCE" },
-      { val: "FastAPI + WS", label: "BACKEND APIS" },
-      { val: "Full-Stack", label: "REACT + PYTHON" },
-    ],
-    logs: [
-      "SERA_AI_AGENT: INITIALIZED // AUTOMATION RUNTIME",
-      "BACKEND_PIPELINES: READY // FASTAPI + MONGODB",
-    ],
-    tags: ["Agentic AI", "SERA Assistant", "FastAPI / Node", "Automation"],
-  },
-  {
-    label: "03 / Velocity",
-    subtitle: "HACKATHONS & IMPACT // PRODUCTION",
-    title: "Tested prototypes that graduate into production-grade systems.",
-    copy: "From national hackathon stages to real-world client workflows: DeepGuard inspection, Shippoz e-commerce, and fast prototyping.",
-    stat: "PROD",
-    step: "STAGE 03 / 03",
-    metrics: [
-      { val: "Finalist", label: "IIM INDORE HACKATHON" },
-      { val: "Runner-Up", label: "SAGE HACKATHON" },
-      { val: "AI Intern", label: "SHIPPOZ E-COMMERCE" },
-    ],
-    logs: [
-      "DEEPGUARD_INSPECTION_SYSTEM: EVALUATED & TESTED",
-      "NATIONAL_HACKATHONS: 2x PODIUM RECOGNITION",
-    ],
-    tags: ["National Finalist", "Shippoz Intern", "DeepGuard AI", "Client Sprints"],
-  },
-];
-
-function MagneticButton({
-  children,
-  className,
-  href,
-  download,
-  target,
-  rel,
-  onClick,
-  ariaLabel,
-}: {
-  children: React.ReactNode;
-  className: string;
-  href?: string;
-  download?: boolean | string;
-  target?: string;
-  rel?: string;
-  onClick?: React.MouseEventHandler<HTMLButtonElement>;
-  ariaLabel: string;
-}) {
-  const ref = useRef<HTMLElement | null>(null);
-  const prefersReducedMotion = usePrefersReducedMotion();
-
-  const handlePointerMove = (event: React.PointerEvent<HTMLElement>) => {
-    if (prefersReducedMotion || !ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const x = (event.clientX - rect.left - rect.width / 2) * 0.16;
-    const y = (event.clientY - rect.top - rect.height / 2) * 0.16;
-    ref.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-  };
-
-  const handlePointerLeave = () => {
-    if (!ref.current) return;
-    ref.current.style.transform = "translate3d(0, 0, 0)";
-  };
-
-  const props = {
-    className: `button magnetic ${className}`,
-    onPointerMove: handlePointerMove,
-    onPointerLeave: handlePointerLeave,
-    "aria-label": ariaLabel,
-  };
-
-  if (href) {
-    const isExternal = href.startsWith("http");
+/** Portrait if one is configured, otherwise a holographic monogram. */
+function Portrait({ hero = false }: { hero?: boolean }) {
+  if (profile.photo) {
     return (
-      <a
-        ref={ref as React.Ref<HTMLAnchorElement>}
-        href={href}
-        download={download}
-        target={target ?? (isExternal ? "_blank" : undefined)}
-        rel={rel ?? (isExternal ? "noopener noreferrer" : undefined)}
-        {...props}
-      >
-        {children}
-      </a>
+      <>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className="portrait-img"
+          src={profile.photo}
+          alt={`Portrait of ${profile.name}`}
+          width={1000}
+          height={1000}
+          loading={hero ? "eager" : "lazy"}
+          decoding="async"
+        />
+        <span className="portrait-shade" aria-hidden="true" />
+        {hero ? <span className="portrait-scan" aria-hidden="true" /> : null}
+      </>
     );
   }
-
+  if (hero) return <HoloBrain variant="gold" className="portrait-holo" />;
   return (
-    <button ref={ref as React.Ref<HTMLButtonElement>} type="button" onClick={onClick} {...props}>
-      {children}
-    </button>
-  );
-}
-
-function CustomCursor() {
-  const cursorX = useMotionValue(-100);
-  const cursorY = useMotionValue(-100);
-  const x = useSpring(cursorX, { damping: 28, stiffness: 420, mass: 0.35 });
-  const y = useSpring(cursorY, { damping: 28, stiffness: 420, mass: 0.35 });
-  const [active, setActive] = useState(false);
-  const prefersReducedMotion = usePrefersReducedMotion();
-
-  useEffect(() => {
-    if (prefersReducedMotion || window.matchMedia("(pointer: coarse)").matches) return;
-
-    const handleMove = (event: PointerEvent) => {
-      cursorX.set(event.clientX);
-      cursorY.set(event.clientY);
-      const target = event.target as Element | null;
-      setActive(Boolean(target?.closest("a, button, .skill-card, .project-card, .filter-btn")));
-    };
-
-    window.addEventListener("pointermove", handleMove);
-    return () => window.removeEventListener("pointermove", handleMove);
-  }, [cursorX, cursorY, prefersReducedMotion]);
-
-  if (prefersReducedMotion) return null;
-
-  return (
-    <>
-      <motion.span className="custom-cursor" style={{ x, y }} />
-      <motion.span className={`custom-cursor-ring ${active ? "is-active" : ""}`} style={{ x, y }} />
-    </>
-  );
-}
-
-function SceneBlock({
-  variant,
-}: {
-  variant:
-    | "network"
-    | "detector"
-    | "aircraft"
-    | "sustainability"
-    | "contact"
-    | "sera"
-    | "lookmefy"
-    | "skillomate"
-    | "vault"
-    | "cleanvision";
-}) {
-  const prefersReducedMotion = usePrefersReducedMotion();
-
-  if (prefersReducedMotion) {
-    return <div className="glyph-fallback" aria-hidden="true" />;
-  }
-
-  return (
-    <Suspense fallback={<div className="glyph-fallback" aria-hidden="true" />}>
-      <MiniGlyphScene variant={variant} />
-    </Suspense>
+    <div className="monogram" aria-hidden="true">
+      <span className="monogram-grid" />
+      <span className="monogram-scan" />
+      <span className="monogram-text">AM</span>
+    </div>
   );
 }
 
 export default function PortfolioExperience() {
   const pageRef = useRef<HTMLElement | null>(null);
-  const lenisRef = useRef<Lenis | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
+  const progressRef = useRef<HTMLSpanElement | null>(null);
+  const timelineRef = useRef<HTMLOListElement | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
-  const mobileMenuRef = useRef<HTMLDivElement | null>(null);
-  const dialogRef = useRef<HTMLDivElement | null>(null);
-  const modalCloseRef = useRef<HTMLButtonElement | null>(null);
-  const caseStudyTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const prefersReducedMotion = usePrefersReducedMotion();
-  const repeatedAchievements = useMemo(() => [...achievements, ...achievements], []);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const caseStudyTriggerRef = useRef<HTMLElement | null>(null);
+  const reduced = usePrefersReducedMotion();
 
-  const [selectedCategory, setSelectedCategory] = useState<"all" | "featured" | "ai" | "fullstack" | "hackathon">("all");
-  const [activeCaseStudy, setActiveCaseStudy] = useState<Project | null>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("top");
+  const [copied, setCopied] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [skillIndex, setSkillIndex] = useState(1);
+  const [serviceIndex, setServiceIndex] = useState(1);
+  const [projectId, setProjectId] = useState(showcase[0].id);
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
 
-  const filteredProjects = useMemo(() => {
-    if (selectedCategory === "all") return projects;
-    return projects.filter((p) => p.category === selectedCategory);
-  }, [selectedCategory]);
+  const selected = showcase.find((project) => project.id === projectId) ?? showcase[0];
+  const activeSkill = skills[skillIndex];
+  const activeService = services[serviceIndex];
+  const sectionIndex = Math.max(0, navItems.findIndex((item) => item.id === activeSection));
+  const nextSection = navItems[sectionIndex + 1];
 
-  const categoryCounts = useMemo(() => {
-    return {
-      all: projects.length,
-      featured: projects.filter((p) => p.category === "featured").length,
-      ai: projects.filter((p) => p.category === "ai").length,
-      fullstack: projects.filter((p) => p.category === "fullstack").length,
-      hackathon: projects.filter((p) => p.category === "hackathon").length,
-    };
-  }, []);
+  const goTo = useCallback(
+    (event: React.MouseEvent<HTMLElement>, id: string) => {
+      event.preventDefault();
+      setMenuOpen(false);
+      window.requestAnimationFrame(() => {
+        const target = document.getElementById(id);
+        if (!target) return;
+        target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+        window.history.replaceState(null, "", id === "top" ? window.location.pathname : `#${id}`);
+      });
+    },
+    [reduced],
+  );
 
   const copyEmail = () => {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText("arslanmansoori93@gmail.com");
-      setToastMessage("Email copied to clipboard: arslanmansoori93@gmail.com");
-      setTimeout(() => setToastMessage(null), 3000);
-    }
+    if (typeof navigator === "undefined" || !navigator.clipboard) return;
+    navigator.clipboard.writeText(contact.email).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2400);
+    });
+  };
+
+  const sendMessage = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const subject = `Portfolio enquiry from ${form.name || "a visitor"}`;
+    const body = `${form.message}\n\n— ${form.name}${form.email ? ` (${form.email})` : ""}`;
+    window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
+  const openCaseStudy = useCallback((project: Project, trigger: HTMLElement) => {
+    caseStudyTriggerRef.current = trigger;
+    setActiveProject(project);
+  }, []);
+
+  const openByName = (name: string, trigger: HTMLElement) => {
+    const project = projects.find((item) => item.name === name);
+    if (project) openCaseStudy(project, trigger);
   };
 
   const closeCaseStudy = useCallback(() => {
-    caseStudyTriggerRef.current?.focus({ preventScroll: true });
-    setActiveCaseStudy(null);
+    setActiveProject(null);
+    const trigger = caseStudyTriggerRef.current;
+    window.requestAnimationFrame(() => {
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    });
   }, []);
 
-  const openCaseStudy = (project: Project, trigger: HTMLButtonElement) => {
-    caseStudyTriggerRef.current = trigger;
-    setActiveCaseStudy(project);
-  };
-
+  // Mobile menu: focus trap, Escape, outside click, close at desktop width.
   useEffect(() => {
-    if (!activeCaseStudy) return;
-
-    const previousOverflow = document.body.style.overflow;
-    const trigger = caseStudyTriggerRef.current;
-    document.body.style.overflow = "hidden";
-    window.requestAnimationFrame(() => modalCloseRef.current?.focus());
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        closeCaseStudy();
-        return;
-      }
-
-      if (e.key === "Tab" && dialogRef.current) {
-        const focusable = Array.from(
-          dialogRef.current.querySelectorAll<HTMLElement>(
-            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-          ),
-        );
-        const first = focusable[0];
-        const last = focusable.at(-1);
-
-        if (!first || !last) return;
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-      window.requestAnimationFrame(() => {
-        if (trigger?.isConnected) trigger.focus();
-      });
-    };
-  }, [activeCaseStudy, closeCaseStudy]);
-
-  useEffect(() => {
-    if (!mobileMenuOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    mobileMenuRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
-
-    const closeMenu = () => setMobileMenuOpen(false);
-    const handleKeyDown = (event: KeyboardEvent) => {
+    if (!menuOpen) return;
+    menuRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
+    const close = () => setMenuOpen(false);
+    const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        closeMenu();
+        close();
         menuButtonRef.current?.focus();
         return;
       }
-
-      if (event.key === "Tab" && mobileMenuRef.current && menuButtonRef.current) {
-        const links = Array.from(mobileMenuRef.current.querySelectorAll<HTMLAnchorElement>("a"));
+      if (event.key === "Tab" && menuRef.current && menuButtonRef.current) {
+        const links = Array.from(menuRef.current.querySelectorAll<HTMLAnchorElement>("a"));
         const first = menuButtonRef.current;
         const last = links.at(-1);
-
         if (!last) return;
         if (event.shiftKey && document.activeElement === first) {
           event.preventDefault();
@@ -746,1192 +221,992 @@ export default function PortfolioExperience() {
         }
       }
     };
-    const mediaQuery = window.matchMedia("(min-width: 769px)");
-    const handleBreakpointChange = (event: MediaQueryListEvent) => {
-      if (event.matches) closeMenu();
+    const mediaQuery = window.matchMedia("(min-width: 1201px)");
+    const onBreakpoint = (event: MediaQueryListEvent) => {
+      if (event.matches) close();
     };
-
-    window.addEventListener("keydown", handleKeyDown);
-    mediaQuery.addEventListener("change", handleBreakpointChange);
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!menuRef.current?.contains(target) && !menuButtonRef.current?.contains(target)) close();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    mediaQuery.addEventListener("change", onBreakpoint);
     return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-      mediaQuery.removeEventListener("change", handleBreakpointChange);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+      mediaQuery.removeEventListener("change", onBreakpoint);
     };
-  }, [mobileMenuOpen]);
+  }, [menuOpen]);
 
+  // Scroll-linked UI: header state, progress bar, journey line.
   useEffect(() => {
-    if (prefersReducedMotion) return;
-
-    gsap.registerPlugin(ScrollTrigger);
-
-    const lenis = new Lenis({
-      lerp: 0.09,
-      smoothWheel: true,
-      wheelMultiplier: 1.0,
-    });
-    lenisRef.current = lenis;
-
-    lenis.on("scroll", ScrollTrigger.update);
-
-    const ticker = (time: number) => {
-      lenis.raf(time * 1000);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const scrollY = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      headerRef.current?.classList.toggle("is-scrolled", scrollY > 12);
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+      const timeline = timelineRef.current;
+      if (timeline) {
+        const rect = timeline.getBoundingClientRect();
+        const anchor = window.innerHeight * 0.6;
+        const progress = Math.min(1, Math.max(0, (anchor - rect.top) / rect.height));
+        timeline.style.setProperty("--progress", String(reduced ? 1 : progress));
+        timeline.querySelectorAll<HTMLElement>(".journey-item").forEach((item) => {
+          item.classList.toggle("is-active", reduced || item.getBoundingClientRect().top < anchor);
+        });
+      }
     };
-
-    gsap.ticker.add(ticker);
-    gsap.ticker.lagSmoothing(0);
-    const isNarrowViewport = window.matchMedia("(max-width: 768px)").matches;
-
-    const context = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
-        gsap.fromTo(
-          element,
-          { autoAlpha: 0, y: 32 },
-          {
-            autoAlpha: 1,
-            duration: 0.75,
-            ease: "power3.out",
-            scrollTrigger: {
-              start: "top 88%",
-              trigger: element,
-            },
-            y: 0,
-          },
-        );
-      });
-
-      gsap.fromTo(
-        ".timeline-progress",
-        { scaleY: 0 },
-        {
-          ease: "none",
-          scaleY: 1,
-          scrollTrigger: {
-            end: "bottom 65%",
-            scrub: true,
-            start: "top 82%",
-            trigger: ".timeline",
-          },
-        },
-      );
-
-      const journey = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: ".scroll-cinema",
-          start: "top top",
-          end: "bottom bottom",
-          pin: ".cinema-sticky",
-          pinSpacing: false,
-          scrub: 0.8,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      journey
-        // 3D stage and background continuous orbital transforms
-        .fromTo(
-          ".scroll-stage",
-          { rotateX: 8, rotateY: -22, scale: 0.85, z: -120 },
-          { rotateX: -10, rotateY: 24, scale: 1.06, z: 90, duration: 1 },
-          0,
-        )
-        .fromTo(".hero-canvas", { scale: 1.0 }, { scale: 1.12, duration: 1 }, 0)
-        .fromTo(".scroll-ring.one", { rotateZ: 0 }, { rotateZ: 260, duration: 1 }, 0)
-        .fromTo(".scroll-ring.two", { rotateZ: 70 }, { rotateZ: -200, duration: 1 }, 0)
-        .fromTo(".scroll-ring.three", { rotateZ: -50 }, { rotateZ: 170, duration: 1 }, 0)
-        .fromTo(".scroll-core", { rotateY: 0, rotateX: 0, rotateZ: 0 }, { rotateY: 280, rotateX: 130, duration: 1 }, 0)
-        .fromTo(
-          ".scroll-orbit-dot",
-          { rotate: 0, transformOrigin: "50% 50%" },
-          { rotate: 360, stagger: 0.04, duration: 1 },
-          0,
-        )
-
-        // Stage 0: Hero Fold (visible at start, stays prominent, then exits)
-        .to(".hero-copy", { autoAlpha: 0, y: -35, duration: 0.08, ease: "power2.inOut" }, 0.16)
-        .to(".scroll-indicator", { autoAlpha: 0, duration: 0.05, ease: "power1.out" }, 0.10)
-
-        // Stage 1: Architecture Panel
-        .fromTo(
-          ".cinema-panel-1",
-          { autoAlpha: 0, y: 35, scale: 0.96 },
-          { autoAlpha: 1, y: 0, scale: 1, duration: 0.07, ease: "power2.out" },
-          0.20,
-        )
-        .fromTo(
-          ".step-1 .rail-step-num",
-          { background: "rgba(37, 99, 235, 0.08)", color: "var(--blue)" },
-          { background: "var(--blue)", color: "#ffffff", duration: 0.04 },
-          0.20,
-        )
-        .to(".cinema-panel-1", { autoAlpha: 0, y: -35, scale: 0.96, duration: 0.06, ease: "power2.in" }, 0.44)
-        .to(".step-1 .rail-step-num", { background: "rgba(37, 99, 235, 0.08)", color: "var(--blue)", duration: 0.04 }, 0.44)
-
-        // Stage 2: Systems Panel
-        .fromTo(
-          ".cinema-panel-2",
-          { autoAlpha: 0, y: 35, scale: 0.96 },
-          { autoAlpha: 1, y: 0, scale: 1, duration: 0.07, ease: "power2.out" },
-          0.47,
-        )
-        .fromTo(
-          ".step-2 .rail-step-num",
-          { background: "rgba(37, 99, 235, 0.08)", color: "var(--blue)" },
-          { background: "var(--blue)", color: "#ffffff", duration: 0.04 },
-          0.47,
-        )
-        .to(".cinema-panel-2", { autoAlpha: 0, y: -35, scale: 0.96, duration: 0.06, ease: "power2.in" }, 0.71)
-        .to(".step-2 .rail-step-num", { background: "rgba(37, 99, 235, 0.08)", color: "var(--blue)", duration: 0.04 }, 0.71)
-
-        // Stage 3: Velocity Panel
-        .fromTo(
-          ".cinema-panel-3",
-          { autoAlpha: 0, y: 35, scale: 0.96 },
-          { autoAlpha: 1, y: 0, scale: 1, duration: 0.07, ease: "power2.out" },
-          0.74,
-        )
-        .fromTo(
-          ".step-3 .rail-step-num",
-          { background: "rgba(37, 99, 235, 0.08)", color: "var(--blue)" },
-          { background: "var(--blue)", color: "#ffffff", duration: 0.04 },
-          0.74,
-        )
-        .to(".cinema-panel-3", { autoAlpha: 0, y: -25, scale: 0.97, duration: 0.05, ease: "power2.in" }, 0.94)
-        .to(".step-3 .rail-step-num", { background: "rgba(37, 99, 235, 0.08)", color: "var(--blue)", duration: 0.04 }, 0.94)
-
-        // Smooth transition out of 3D stage into About section
-        .to(".scroll-stage", { autoAlpha: 0.2, scale: 0.92, duration: 0.06, ease: "power1.out" }, 0.94)
-        .to(".scroll-satellites", { autoAlpha: 0, duration: 0.05 }, 0.94);
-
-      // Dramatic Cinematic Entrance for "Builder energy" About section
-      const aboutTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: "#about",
-          start: "top 95%",
-          toggleActions: "play none none reverse",
-        },
-      });
-
-      aboutTl
-        .fromTo(
-          ".about-transition-marker",
-          { autoAlpha: 0, scaleX: 0.6 },
-          { autoAlpha: 1, scaleX: 1, duration: 0.7, ease: "power3.out" },
-        )
-        .fromTo(
-          ".about-kicker",
-          { autoAlpha: 0, y: -25, scale: 0.85 },
-          { autoAlpha: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(2)" },
-          "-=0.4",
-        )
-        .fromTo(
-          ".about-title",
-          {
-            autoAlpha: 0,
-            y: 55,
-            rotateX: 22,
-            filter: "blur(10px)",
-            transformPerspective: 800,
-          },
-          {
-            autoAlpha: 1,
-            y: 0,
-            rotateX: 0,
-            filter: "blur(0px)",
-            duration: 0.85,
-            ease: "power4.out",
-          },
-          "-=0.35",
-        )
-        .fromTo(
-          ".about-copy-lead",
-          { autoAlpha: 0, y: 25 },
-          { autoAlpha: 1, y: 0, duration: 0.6, ease: "power2.out" },
-          "-=0.5",
-        )
-        .fromTo(
-          ".about-main-panel",
-          {
-            autoAlpha: 0,
-            x: isNarrowViewport ? 0 : -60,
-            y: isNarrowViewport ? 32 : 0,
-            rotateY: -8,
-            scale: 0.95,
-            transformPerspective: 1000,
-          },
-          {
-            autoAlpha: 1,
-            x: 0,
-            y: 0,
-            rotateY: 0,
-            scale: 1,
-            duration: 0.85,
-            ease: "power3.out",
-          },
-          "-=0.4",
-        )
-        .fromTo(
-          ".stat-card",
-          { autoAlpha: 0, y: 35, scale: 0.85 },
-          {
-            autoAlpha: 1,
-            y: 0,
-            scale: 1,
-            stagger: 0.12,
-            duration: 0.65,
-            ease: "back.out(1.8)",
-          },
-          "-=0.5",
-        )
-        .fromTo(
-          ".about-visual",
-          {
-            autoAlpha: 0,
-            x: isNarrowViewport ? 0 : 60,
-            y: isNarrowViewport ? 32 : 0,
-            rotateY: 12,
-            scale: 0.94,
-            transformPerspective: 1000,
-          },
-          {
-            autoAlpha: 1,
-            x: 0,
-            y: 0,
-            rotateY: 0,
-            scale: 1,
-            duration: 0.9,
-            ease: "power3.out",
-          },
-          "-=0.65",
-        );
-
-      gsap.utils.toArray<HTMLElement>(".project-card").forEach((card) => {
-        gsap.fromTo(
-          card,
-          { autoAlpha: 0, y: 42 },
-          {
-            autoAlpha: 1,
-            duration: 0.75,
-            ease: "power3.out",
-            scrollTrigger: {
-              start: "top 86%",
-              trigger: card,
-            },
-            y: 0,
-          },
-        );
-      });
-    }, pageRef);
-
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     return () => {
-      context.revert();
-      gsap.ticker.remove(ticker);
-      lenis.destroy();
-      lenisRef.current = null;
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
-  }, [prefersReducedMotion]);
+  }, [reduced]);
 
-  const scrollTo = (selector: string) => {
-    setMobileMenuOpen(false);
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(selector, {
-        duration: prefersReducedMotion ? 0.001 : 1.2,
-        offset: selector === "#top" ? 0 : -84,
-      });
-    } else {
-      document
-        .querySelector(selector)
-        ?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+  // Track the section in view for the nav and the section HUD.
+  useEffect(() => {
+    const sections = navItems
+      .map((item) => document.getElementById(item.id))
+      .filter((section): section is HTMLElement => Boolean(section));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  // Reveal-on-scroll and count-up stats.
+  useEffect(() => {
+    const root = pageRef.current;
+    if (!root) return;
+    root.querySelectorAll<HTMLElement>("[data-stagger]").forEach((group) => {
+      Array.from(group.children).forEach((child, index) => (child as HTMLElement).style.setProperty("--d", String(index)));
+    });
+    const revealables = root.querySelectorAll<HTMLElement>("[data-reveal], [data-stagger] > *");
+    const counters = root.querySelectorAll<HTMLElement>("[data-count]");
+    if (reduced) {
+      revealables.forEach((element) => element.classList.add("is-visible"));
+      return;
     }
+    const runCounter = (element: HTMLElement) => {
+      const target = Number(element.dataset.count);
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / 1400);
+        element.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
+        if (t < 1) window.requestAnimationFrame(tick);
+      };
+      window.requestAnimationFrame(tick);
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const element = entry.target as HTMLElement;
+          if (element.dataset.count) runCounter(element);
+          else element.classList.add("is-visible");
+          observer.unobserve(element);
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.1 },
+    );
+    revealables.forEach((element) => observer.observe(element));
+    counters.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [reduced]);
+
+  // Pointer-following glow on cards.
+  const handleSpotlight = (event: React.PointerEvent<HTMLElement>) => {
+    event.currentTarget.querySelectorAll<HTMLElement>("[data-spotlight]").forEach((card) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${event.clientY - rect.top}px`);
+    });
+  };
+
+  const renderSkillCard = (index: number, side: "left" | "right") => {
+    const group = skills[index];
+    const Icon = group.icon;
+    return (
+      <button
+        key={group.title}
+        type="button"
+        className={`hub-card hub-${side} ${skillIndex === index ? "is-active" : ""}`}
+        onMouseEnter={() => setSkillIndex(index)}
+        onFocus={() => setSkillIndex(index)}
+        onClick={() => setSkillIndex(index)}
+        aria-pressed={skillIndex === index}
+      >
+        <span className="hub-card-head">
+          <span className="hub-icon">
+            <Icon size={18} />
+          </span>
+          <span>
+            <span className="hub-title">{group.title}</span>
+            <span className="hub-blurb">{group.blurb}</span>
+          </span>
+        </span>
+        <span className="hub-icons">
+          {group.items.slice(0, 5).map((item) => (
+            <span className="hub-mini" key={item} title={item}>
+              <TechIcon name={item} size={15} />
+            </span>
+          ))}
+        </span>
+      </button>
+    );
+  };
+
+  const renderServiceCard = (index: number, side: "left" | "right") => {
+    const service = services[index];
+    const Icon = service.icon;
+    return (
+      <button
+        key={service.title}
+        type="button"
+        className={`hub-card hub-${side} ${serviceIndex === index ? "is-active" : ""}`}
+        onMouseEnter={() => setServiceIndex(index)}
+        onFocus={() => setServiceIndex(index)}
+        onClick={() => setServiceIndex(index)}
+        aria-pressed={serviceIndex === index}
+      >
+        <span className="hub-card-head">
+          <span className="hub-icon">
+            <Icon size={18} />
+          </span>
+          <span>
+            <span className="hub-title">{service.title}</span>
+            <span className="hub-blurb">{service.blurb}</span>
+          </span>
+        </span>
+        <ArrowRight size={16} className="hub-arrow" aria-hidden="true" />
+      </button>
+    );
   };
 
   return (
-    <main ref={pageRef} className="portfolio-shell">
-      <CustomCursor />
+    <main ref={pageRef} className="site">
+      <Intro />
+      <Starfield />
+      <div className="nebula" aria-hidden="true" />
 
-      <nav className="site-nav" aria-label="Primary navigation">
-        <a
-          className="nav-brand"
-          href="#top"
-          onClick={(event) => {
-            event.preventDefault();
-            scrollTo("#top");
-          }}
-        >
-          <span className="brand-symbol">AM</span>
-          <span>
-            <span className="brand-text">
-              <span className="brand-full">Arslan Ali Mansoori</span>
-              <span className="brand-short">Arslan Ali</span>
+      <a className="skip-link" href="#about">
+        Skip to content
+      </a>
+
+      {/* ------------------------------------------------------------ HEADER */}
+      <header ref={headerRef} className="header">
+        <div className="header-inner">
+          <a className="brand" href="#top" onClick={(event) => goTo(event, "top")} aria-label="Arslan Ali Mansoori, home">
+            <span className="brand-mark" aria-hidden="true">
+              AM
             </span>
-            <span className="brand-role">AI Engineer & Full-Stack Developer</span>
-          </span>
-        </a>
-        <button
-          ref={menuButtonRef}
-          type="button"
-          className="nav-menu-toggle"
-          aria-controls="primary-nav-links"
-          aria-expanded={mobileMenuOpen}
-          aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-          onClick={() => setMobileMenuOpen((open) => !open)}
-        >
-          {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
-        </button>
-        <div
-          ref={mobileMenuRef}
-          id="primary-nav-links"
-          className={`nav-links ${mobileMenuOpen ? "is-open" : ""}`}
-        >
-          <a
-            href="#projects"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollTo("#projects");
-            }}
-          >
-            Projects
+            <span className="brand-text">
+              <span className="brand-name">Arslan Ali Mansoori</span>
+              <span className="brand-role">AI Engineer</span>
+            </span>
           </a>
-          <a
-            href="#skills"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollTo("#skills");
-            }}
-          >
-            Skills
-          </a>
-          <a
-            href="#experience"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollTo("#experience");
-            }}
-          >
-            Experience
-          </a>
-          <a
-            href="#contact"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollTo("#contact");
-            }}
-          >
-            Contact
+
+          <nav className="nav" aria-label="Primary">
+            {navItems.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={activeSection === item.id ? "is-active" : undefined}
+                aria-current={activeSection === item.id ? "location" : undefined}
+                onClick={(event) => goTo(event, item.id)}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="header-actions">
+            <a className="btn btn-outline btn-sm header-cta" href="#contact" onClick={(event) => goTo(event, "contact")}>
+              Let&apos;s Build <ArrowRight size={15} />
+            </a>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className="icon-btn menu-toggle"
+              aria-controls="mobile-menu"
+              aria-expanded={menuOpen}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+        </div>
+        <span ref={progressRef} className="scroll-progress" aria-hidden="true" />
+
+        <div ref={menuRef} id="mobile-menu" className={`mobile-menu ${menuOpen ? "is-open" : ""}`} hidden={!menuOpen}>
+          <nav aria-label="Mobile">
+            {navItems.map((item, index) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                style={{ "--d": index } as React.CSSProperties}
+                className={activeSection === item.id ? "is-active" : undefined}
+                onClick={(event) => goTo(event, item.id)}
+              >
+                <span className="menu-num">0{index + 1}</span>
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <a className="btn btn-gold" href={contact.resume} download="Arslan_Ali_Mansoori_Resume.pdf">
+            <Download size={16} /> Download Resume
           </a>
         </div>
-      </nav>
-      {mobileMenuOpen && (
-        <button
-          type="button"
-          className="nav-backdrop"
-          aria-label="Close navigation menu"
-          onClick={() => {
-            setMobileMenuOpen(false);
-            menuButtonRef.current?.focus();
-          }}
-        />
-      )}
+      </header>
 
-      <section className="hero-section scroll-cinema" id="top" aria-label="Scroll animated 3D portfolio journey">
-        <div className="cinema-sticky hero-sticky">
-          <div className="hero-canvas" aria-hidden="true">
-            {prefersReducedMotion ? (
-              <div className="reduced-core" />
-            ) : (
-              <Suspense fallback={<div className="scene-fallback" />}>
-                <HeroCoreScene />
-              </Suspense>
-            )}
-          </div>
-          {/* Top Mission Overview & Stage Progression Rail */}
-          <div className="cinema-top-rail" aria-hidden="true">
-            <div className="rail-badge">
-              <span className="rail-pulse" />
-              <span>SYSTEM CHRONO // SCROLL EXPLORATION</span>
-            </div>
-            <div className="rail-steps">
-              <div className="rail-step step-1">
-                <span className="rail-step-num">01</span>
-                <span className="rail-step-text">Architecture</span>
-              </div>
-              <span className="rail-step-divider" />
-              <div className="rail-step step-2">
-                <span className="rail-step-num">02</span>
-                <span className="rail-step-text">AI Systems</span>
-              </div>
-              <span className="rail-step-divider" />
-              <div className="rail-step step-3">
-                <span className="rail-step-num">03</span>
-                <span className="rail-step-text">Shipped Impact</span>
-              </div>
+      {/* Fixed indicator: current section and what comes next. */}
+      <div className="section-hud" aria-hidden="true">
+        <span className="hud-line" />
+        <span className="hud-current" key={activeSection}>
+          {navItems[sectionIndex].label}
+        </span>
+        {nextSection && <span className="hud-next">Up next — {nextSection.label}</span>}
+      </div>
+
+      {/* ------------------------------------------------------------ HERO */}
+      <section className="hero" id="top" aria-label="Introduction">
+        <div className="hero-grid-bg" aria-hidden="true" />
+        <div className="container hero-layout">
+          <div className="hero-copy">
+            <p className="hello hero-in" style={{ "--d": 0 } as React.CSSProperties}>
+              Hello, I&apos;m
+            </p>
+            <h1 className="hero-title hero-in" style={{ "--d": 1 } as React.CSSProperties} aria-label={profile.name}>
+              <span className="gold-text">Arslan Ali</span>
+              <span>Mansoori</span>
+            </h1>
+            <p className="hero-role hero-in" style={{ "--d": 2 } as React.CSSProperties}>
+              <BrainCircuit size={20} aria-hidden="true" />
+              AI Engineer &amp; Full-Stack Developer
+            </p>
+            <p className="hero-focus hero-in" style={{ "--d": 3 } as React.CSSProperties}>
+              Building <Typewriter phrases={focusAreas} />
+            </p>
+            <ul className="hero-tags hero-in" style={{ "--d": 4 } as React.CSSProperties}>
+              {profile.heroTags.map((tag) => (
+                <li key={tag}>{tag}</li>
+              ))}
+            </ul>
+            <div className="hero-actions hero-in" style={{ "--d": 5 } as React.CSSProperties}>
+              <a className="btn btn-gold btn-lg" href="#projects" onClick={(event) => goTo(event, "projects")}>
+                View Projects <ArrowRight size={18} className="btn-arrow" />
+              </a>
+              <a className="btn btn-outline btn-lg" href="#about" onClick={(event) => goTo(event, "about")}>
+                About Me <User size={17} />
+              </a>
+              <a className="btn-link" href={contact.resume} target="_blank" rel="noopener noreferrer">
+                View Resume <ArrowUpRight size={16} />
+              </a>
             </div>
           </div>
 
-          <div className="cinema-background" aria-hidden="true">
-            <span className="scanline" />
-            {/* Holographic orbital satellites surrounding the 3D core */}
-            <div className="scroll-satellites" aria-hidden="true">
-              <div className="satellite sat-1">
-                <span className="sat-pulse cyan" />
-                <span className="sat-text">NEURAL CORE // ACTIVE</span>
-              </div>
-              <div className="satellite sat-2">
-                <span className="sat-pulse purple" />
-                <span className="sat-text">AGENTIC RUNTIME // v2.4</span>
-              </div>
-              <div className="satellite sat-3">
-                <span className="sat-pulse amber" />
-                <span className="sat-text">60 FPS // R3F PIPELINE</span>
-              </div>
-            </div>
-            <div className="scroll-stage">
-              <span className="scroll-ring one" />
-              <span className="scroll-ring two" />
-              <span className="scroll-ring three" />
-              <span className="scroll-core">
-                <span className="core-face front">AI</span>
-                <span className="core-face back">UX</span>
-                <span className="core-face right">API</span>
-                <span className="core-face left">3D</span>
-                <span className="core-face top">WEB</span>
-                <span className="core-face bottom">BOT</span>
+          <div className="hero-visual hero-in" style={{ "--d": 2 } as React.CSSProperties}>
+            {profile.photo ? null : (
+              <span className="hero-ai" aria-hidden="true">
+                AI
               </span>
-              <span className="scroll-orbit-dot dot-a" />
-              <span className="scroll-orbit-dot dot-b" />
-              <span className="scroll-orbit-dot dot-c" />
+            )}
+            <Frame className="hero-frame">
+              <Portrait hero />
+            </Frame>
+            <span className="float-label fl-a" aria-hidden="true">
+              <Sparkles size={13} /> Generative AI
+            </span>
+            <span className="float-label fl-b" aria-hidden="true">
+              <Cpu size={13} /> AI Engineer
+            </span>
+            <span className="float-label fl-c" aria-hidden="true">
+              <Code2 size={13} /> Full-Stack
+            </span>
+            <HoloPlatform />
+          </div>
+        </div>
+
+        <div className="container">
+          <dl className="hero-stats" data-stagger>
+            {stats.map((stat, index) => {
+              const Icon = statIcons[index] ?? Sparkles;
+              return (
+                <div className="stat" key={stat.label}>
+                  <span className="stat-icon" aria-hidden="true">
+                    <Icon size={18} />
+                  </span>
+                  <dt>
+                    {stat.label}
+                    <span className="stat-detail">{stat.detail}</span>
+                  </dt>
+                  <dd>
+                    <span data-count={stat.value}>{stat.value}</span>
+                    {stat.suffix}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+        </div>
+
+        <div className="marquee" aria-label="Technologies I work with">
+          <ul className="marquee-track">
+            {[...techStack, ...techStack].map((tech, index) => (
+              <li key={index} aria-hidden={index >= techStack.length ? "true" : undefined}>
+                <TechIcon name={tech.name} size={18} />
+                {tech.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ ABOUT */}
+      <section className="section" id="about">
+        <div className="container">
+          <SectionHeading kicker="About me" title="Intro" />
+          <div className="about-layout">
+            <figure className="about-portrait" data-reveal>
+              <Frame>
+                <Portrait />
+              </Frame>
+              <figcaption>Arslan Ali Mansoori, AI Engineer</figcaption>
+            </figure>
+
+            <div className="holo-card about-card" data-reveal>
+              <p className="about-lead">{profile.summary}</p>
+              {aboutOpen && (
+                <div className="about-more">
+                  <p>
+                    At Shippoz in Indore I co-developed two live platforms, <strong>Lookmefy</strong> and{" "}
+                    <strong>Skillomate</strong>: RAG workflows and model evaluation, React.js and Node.js features,
+                    Android and iOS integrations over REST APIs, and deployments on AWS, Vercel, Netlify and Railway.
+                  </p>
+                  <p>
+                    On my own I build AI tools, from an AI safety evaluation workbench to a drone crack-detection system,
+                    and I compete in hackathons. Most recently I won 1st place at the IIT Indore × IBM Qiskit Fall Fest
+                    2026.
+                  </p>
+                </div>
+              )}
+              <button type="button" className="text-btn" onClick={() => setAboutOpen((open) => !open)} aria-expanded={aboutOpen}>
+                {aboutOpen ? "View less" : "View more"}
+              </button>
+
+              <ul className="chip-row">
+                {["B.Tech CS – Software Engineering", "AI Engineering", "RAG Systems", "Computer Vision", "Full-Stack Development", "React Native"].map(
+                  (chip) => (
+                    <li key={chip}>{chip}</li>
+                  ),
+                )}
+              </ul>
+
+              <div className="about-facts">
+                <div>
+                  <span className="fact-label">Studying</span>
+                  <span className="fact-value">B.Tech CS, 2024 – 2028</span>
+                </div>
+                <div>
+                  <span className="fact-label">Main focus</span>
+                  <span className="fact-value">AI engineering & RAG systems</span>
+                </div>
+                <div>
+                  <span className="fact-label">Also building</span>
+                  <span className="fact-value">Web apps, mobile apps, AI tools</span>
+                </div>
+              </div>
+
+              <div className="card-actions">
+                <a className="btn btn-gold" href="#journey" onClick={(event) => goTo(event, "journey")}>
+                  More About Me <ArrowRight size={16} />
+                </a>
+                <a className="btn btn-outline" href="#contact" onClick={(event) => goTo(event, "contact")}>
+                  Get in touch
+                </a>
+              </div>
             </div>
           </div>
-          <div className="hero-inner">
-            <div className="hero-copy">
-              <motion.p
-                animate={{ opacity: 1, y: 0 }}
-                className="eyebrow"
-                initial={{ opacity: 0, y: 18 }}
-                transition={{ delay: 0.2, duration: 0.65, ease: "easeOut" }}
-              >
-                AI systems // product engineering // automation
-              </motion.p>
-              <motion.h1
-                animate={{ opacity: 1, y: 0 }}
-                className="hero-title"
-                initial={{ opacity: 0, y: 28 }}
-                transition={{ delay: 0.3, duration: 0.8, ease: "easeOut" }}
-              >
-                <span className="gradient-text">Arslan Ali Mansoori</span>
-              </motion.h1>
-              <motion.p
-                animate={{ opacity: 1, y: 0 }}
-                className="hero-role"
-                initial={{ opacity: 0, y: 18 }}
-                transition={{ delay: 0.42, duration: 0.65, ease: "easeOut" }}
-              >
-                AI Engineer & Full-Stack Developer
-              </motion.p>
-              <motion.p
-                animate={{ opacity: 1, y: 0 }}
-                className="hero-tagline"
-                initial={{ opacity: 0, y: 18 }}
-                transition={{ delay: 0.5, duration: 0.65, ease: "easeOut" }}
-              >
-                Bright, practical AI products with polished interfaces, strong automation, and real
-                full-stack execution.
-              </motion.p>
-              <motion.div
-                animate={{ opacity: 1, y: 0 }}
-                className="hero-actions"
-                initial={{ opacity: 0, y: 18 }}
-                transition={{ delay: 0.6, duration: 0.65, ease: "easeOut" }}
-              >
-                <MagneticButton
-                  ariaLabel="View projects"
-                  className="primary"
-                  onClick={() => scrollTo("#projects")}
-                >
-                  <Rocket size={18} />
-                  View Projects
-                </MagneticButton>
-                <MagneticButton
-                  ariaLabel="Download resume"
-                  className="secondary"
-                  download
-                  href="/arslan-ali-mansoori-resume.pdf"
-                >
-                  <Download size={18} />
-                  Download Resume
-                </MagneticButton>
-              </motion.div>
+
+          <div className="about-pair" data-stagger>
+            <div className="holo-card">
+              <h3 className="card-heading">What I build</h3>
+              <p className="card-sub">Intelligent systems and the apps around them, from the model to the interface.</p>
+              <ul className="dot-list two-col">
+                <li>AI-powered web apps</li>
+                <li>RAG & LLM systems</li>
+                <li>Computer vision pipelines</li>
+                <li>Android & iOS features</li>
+                <li>Desktop AI assistants</li>
+                <li>Cloud deployments</li>
+              </ul>
+            </div>
+            <div className="holo-card">
+              <h3 className="card-heading">Right now</h3>
+              <p className="card-sub">What I&apos;m working on this year.</p>
+              <ul className="dot-list">
+                <li>AI Engineer &amp; DevOps Enthusiast at Shippoz, Indore</li>
+                <li>Building Bayora and AeroInspect as solo projects</li>
+                <li>B.Tech at Sushila Devi Bansal College of Engineering</li>
+              </ul>
             </div>
           </div>
-          <div className="cinema-stage-panels">
-            {scrollScenes.map((scene, index) => (
-              <article className={`cinema-panel cinema-panel-${index + 1}`} key={scene.label}>
-                <div className="cinema-panel-header">
-                  <div className="cinema-label-group">
-                    <span className="cinema-label">{scene.label}</span>
-                    <span className="cinema-sub-label">{scene.subtitle}</span>
-                  </div>
-                  <span className="cinema-step-pill">{scene.step}</span>
-                </div>
+        </div>
+      </section>
 
-                <h2>{scene.title}</h2>
-                <p>{scene.copy}</p>
-
-                {/* Key Metrics Matrix */}
-                <div className="cinema-metrics-grid">
-                  {scene.metrics.map((metric) => (
-                    <div className="metric-chip" key={metric.label}>
-                      <span className="metric-val">{metric.val}</span>
-                      <span className="metric-label">{metric.label}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Live Cyber Diagnostic Terminal */}
-                <div className="cinema-terminal" aria-hidden="true">
-                  <div className="terminal-header">
-                    <span className="term-circle red" />
-                    <span className="term-circle yellow" />
-                    <span className="term-circle green" />
-                    <span className="terminal-title">telemetry_diagnostics.log</span>
-                  </div>
-                  <div className="terminal-body">
-                    {scene.logs.map((log) => (
-                      <div className="term-line" key={log}>
-                        <span className="term-prompt">&gt;</span> {log}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Tech Stack Tags */}
-                <div className="cinema-tags">
-                  {scene.tags.map((tag) => (
-                    <span className="cinema-tag" key={tag}>
-                      {tag}
+      {/* ------------------------------------------------------------ SKILLS */}
+      <section className="section" id="skills">
+        <div className="container">
+          <SectionHeading
+            kicker="My skills"
+            title="Technical Expertise"
+            copy="Tools I use, grouped by what they help me build. Hover or tap a card to see how I use it."
+          />
+          <div className="hub" data-reveal>
+            <div className="hub-col">{[0, 1, 2].map((index) => renderSkillCard(index, "left"))}</div>
+            <div className="hub-center">
+              <div className="orbit" aria-hidden="true">
+                {orbitIcons.map((name, index) => (
+                  <span className="orbit-icon" key={name} style={{ "--i": index } as React.CSSProperties}>
+                    <span>
+                      <TechIcon name={name} size={16} />
                     </span>
+                  </span>
+                ))}
+              </div>
+              <HoloBrain variant="blue" className="hub-holo" />
+              <span className="hub-badge" aria-hidden="true">
+                AI
+              </span>
+              <HoloPlatform label="AI Core" />
+            </div>
+            <div className="hub-col">{[3, 4, 5].map((index) => renderSkillCard(index, "right"))}</div>
+          </div>
+
+          <div className="holo-card detail-panel" aria-live="polite">
+            <div className="detail-head">
+              <span className="hub-icon">
+                <activeSkill.icon size={18} />
+              </span>
+              <div>
+                <h3>{activeSkill.title}</h3>
+                <p>{activeSkill.blurb}</p>
+              </div>
+            </div>
+            <ul className="tech-chips">
+              {activeSkill.items.map((item) => (
+                <li key={item}>
+                  <TechIcon name={item} size={15} /> {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <ul className="sr-only">
+            {skills.map((group) => (
+              <li key={group.title}>
+                {group.title}: {group.items.join(", ")}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ SERVICES */}
+      <section className="section" id="services">
+        <div className="container">
+          <SectionHeading
+            kicker="Services"
+            title="What I Build"
+            copy="The kinds of work I take on, each backed by something I have already shipped."
+          />
+          <div className="hub" data-reveal>
+            <div className="hub-col">{[0, 1, 2].map((index) => renderServiceCard(index, "left"))}</div>
+            <div className="hub-center">
+              <HoloCore className="hub-holo" />
+              <span className="core-mark" aria-hidden="true">
+                AM
+              </span>
+              <HoloPlatform label="AI Engineering" />
+            </div>
+            <div className="hub-col">{[3, 4, 5].map((index) => renderServiceCard(index, "right"))}</div>
+          </div>
+
+          <div className="holo-card detail-panel" aria-live="polite">
+            <div className="detail-head">
+              <span className="hub-icon">
+                <activeService.icon size={18} />
+              </span>
+              <div>
+                <h3>{activeService.title}</h3>
+                <p>{activeService.blurb}</p>
+              </div>
+            </div>
+            <div className="detail-cols">
+              <div>
+                <p className="fact-label">Includes</p>
+                <ul className="dot-list">
+                  {activeService.includes.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className="fact-label">Seen in</p>
+                <div className="proof-row">
+                  {activeService.proof.map((name) => (
+                    <button type="button" className="proof-chip" key={name} onClick={(event) => openByName(name, event.currentTarget)}>
+                      {name} <ArrowUpRight size={14} />
+                    </button>
                   ))}
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-                <span className="cinema-stat">{scene.stat}</span>
+      {/* ------------------------------------------------------------ PROJECTS */}
+      <section className="section" id="projects">
+        <div className="container">
+          <div className="projects-head">
+            <SectionHeading
+              kicker="Projects"
+              title="Featured Work"
+              copy="Live platforms from Shippoz and AI products I built on my own. Pick a project to see its details."
+            />
+            <p className="project-count" data-reveal>
+              <span>{projects.length}+</span> Projects
+            </p>
+          </div>
+
+          <div className="projects-hub" data-reveal>
+            <ul className="project-list">
+              {showcase.map((project) => (
+                <li key={project.id}>
+                <button
+                  type="button"
+                  className={`project-pick ${projectId === project.id ? "is-active" : ""}`}
+                  onClick={() => setProjectId(project.id)}
+                  aria-pressed={projectId === project.id}
+                >
+                  <span className="pick-thumb">
+                    <ProjectArt project={project} />
+                  </span>
+                  <span className="pick-text">
+                    <span className="pick-name">{project.name}</span>
+                    <span className="pick-sub">{project.subtitle}</span>
+                    <span className={`pick-status ${project.demoStatus === "Live Platform" ? "is-live" : ""}`}>
+                      <span className="status-dot" /> {project.demoStatus}
+                    </span>
+                  </span>
+                </button>
+                </li>
+              ))}
+            </ul>
+
+            <div className="globe-wrap">
+              <HoloGlobe className="globe-canvas" />
+              <span className="globe-hub" aria-hidden="true">
+                <Cpu size={20} />
+                <span>AI Projects</span>
+              </span>
+              <HoloPlatform />
+            </div>
+
+            <ul className="link-list">
+              {liveLinks.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} target="_blank" rel="noopener noreferrer">
+                    <span className={`link-tag ${link.tag === "Live" ? "is-live" : ""}`}>{link.tag}</span>
+                    <span className="link-text">
+                      <span className="link-label">{link.label}</span>
+                      <span className="link-sub">{link.sub}</span>
+                    </span>
+                    <ExternalLink size={15} aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <article className="holo-card project-detail" key={selected.id} aria-live="polite">
+            <div className="project-detail-art">
+              <ProjectArt project={selected} />
+              {selected.period && <span className="media-chip">{selected.period}</span>}
+            </div>
+            <div className="project-detail-body">
+              <div className="project-meta">
+                <span className={`pick-status ${selected.demoStatus === "Live Platform" ? "is-live" : ""}`}>
+                  <span className="status-dot" /> {selected.demoStatus}
+                </span>
+                <span className="meta-text">{selected.role}</span>
+              </div>
+              <h3>
+                {selected.name} <span className="title-sub">{selected.subtitle}</span>
+              </h3>
+              {selected.award && (
+                <p className="award-chip">
+                  <Award size={13} /> {selected.award}
+                </p>
+              )}
+              <p className="detail-summary">{selected.summary}</p>
+              <ul className="dot-list">
+                {selected.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+              <ul className="tech-chips">
+                {selected.tech.map((item) => (
+                  <li key={item}>
+                    <TechIcon name={item} size={14} /> {item}
+                  </li>
+                ))}
+              </ul>
+              <div className="card-actions">
+                <button type="button" className="btn btn-gold" onClick={(event) => openCaseStudy(selected, event.currentTarget)}>
+                  <BookOpen size={16} /> Case Study
+                </button>
+                {selected.demoUrl && (
+                  <a className="btn btn-outline" href={selected.demoUrl} target="_blank" rel="noopener noreferrer">
+                    Visit {selected.demoUrl.replace(/^https:\/\/|\/$/g, "")} <ArrowUpRight size={16} />
+                  </a>
+                )}
+                {selected.github && (
+                  <a className="btn btn-outline" href={selected.github} target="_blank" rel="noopener noreferrer">
+                    <FaGithub size={16} /> GitHub
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+
+          {/* Every project, server-rendered for search engines and no-JS readers. */}
+          <ul className="sr-only">
+            {projects.map((project) => (
+              <li key={project.id}>
+                {project.title}: {project.summary} {project.demoUrl}
+              </li>
+            ))}
+          </ul>
+
+          <h3 className="group-title" data-reveal>
+            More projects
+          </h3>
+          <div className="more-grid" data-stagger onPointerMove={handleSpotlight}>
+            {more.map((project) => (
+              <article className="holo-card more-card" key={project.id} data-spotlight>
+                <p className="meta-text">{project.role}</p>
+                <h4>{project.name}</h4>
+                <p className="title-sub">{project.subtitle}</p>
+                {project.award && (
+                  <span className="award-chip">
+                    <Award size={13} /> {project.award}
+                  </span>
+                )}
+                <p className="more-summary">{project.summary}</p>
+                <button
+                  type="button"
+                  className="text-btn stretched"
+                  onClick={(event) => openCaseStudy(project, event.currentTarget)}
+                  aria-label={`Read the ${project.name} case study`}
+                >
+                  Details <ArrowRight size={15} />
+                </button>
               </article>
             ))}
           </div>
-          <div className="scroll-hud" aria-hidden="true">
-            <div className="hud-line"><span className="hud-dot" /> SYSTEM CORE // ONLINE</div>
-            <div className="hud-coords">3D_SPACE // SCROLL_SYNCHRONIZED</div>
-          </div>
-          <button
-            aria-label="Scroll through 3D portfolio story"
-            className="scroll-indicator"
-            onClick={() => scrollTo("#about")}
-            type="button"
-          >
-            <ArrowDown size={18} />
-          </button>
         </div>
       </section>
 
-      <section className="section about-section" id="about">
-        <div className="section-inner">
-          <div className="about-transition-marker" aria-hidden="true">
-            <span className="marker-line" />
-            <span className="marker-badge">
-              <span className="marker-dot" /> SYSTEM_OVERVIEW // CORE_EXPERIENCE
-            </span>
-            <span className="marker-line" />
-          </div>
+      {/* ------------------------------------------------------------ JOURNEY */}
+      <section className="section" id="journey">
+        <div className="container">
+          <SectionHeading kicker="Journey" title="Experience & Education" copy="Where I've worked, what I'm studying, and what I've won along the way." />
 
-          <div className="section-header about-header">
-            <span className="section-kicker about-kicker">About / Summary</span>
-            <h2 className="section-title about-title">
-              <span className="title-reveal">Builder energy, grounded in</span>{" "}
-              <span className="title-gradient">practical AI systems.</span>
-            </h2>
-            <p className="section-copy about-copy-lead">
-              AI engineer and full-stack developer with a habit of turning fast prototypes into useful,
-              polished workflows.
-            </p>
-          </div>
-          <div className="about-grid">
-            <div className="about-content-col">
-              <div className="glass-panel about-main-panel">
-                <div className="panel-tech-header">
-                  <span className="status-live-dot" />
-                  <span>BIOGRAPHY // FULL-STACK & AI SYSTEMS</span>
-                </div>
-                <p className="about-copy">
-                  AI Engineer and Full-Stack Developer with experience building AI-powered applications,
-                  inspection systems, and scalable web platforms using React.js, Node.js, MongoDB, and
-                  modern AI tools.
-                </p>
-                <p className="about-copy">
-                  Currently a B.Tech CSE student at Sushila Devi Bansal College of Engineering, balancing
-                  intensive coursework with hands-on product building, hackathons, freelance automation
-                  work, and a custom CRM business mindset.
-                </p>
-                <p className="about-copy">
-                  Real-world automation and e-commerce experience through Shippoz, with a strong
-                  background in rapid prototyping, UI development, and integrating AI workflows into
-                  practical products.
-                </p>
-              </div>
-              <div className="stat-grid">
-                <div className="stat-card">
-                  <span className="stat-value">2024-28</span>
-                  <span className="stat-label">B.Tech CSE product-building track</span>
-                </div>
-                <div className="stat-card">
-                  <span className="stat-value">2x</span>
-                  <span className="stat-label">major hackathon recognition highlights</span>
-                </div>
-                <div className="stat-card">
-                  <span className="stat-value">AI + Web</span>
-                  <span className="stat-label">inspection, automation, dashboards, APIs</span>
-                </div>
-              </div>
-            </div>
-            <div className="about-visual glass-panel" aria-hidden="true">
-              <SceneBlock variant="network" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section" id="skills">
-        <div className="section-inner">
-          <div className="section-header" data-reveal>
-            <span className="section-kicker">Skills</span>
-            <h2 className="section-title">Tooling across the full AI product loop.</h2>
-          </div>
-          <div className="skills-grid">
-            {skills.map((group) => {
-              const Icon = group.icon;
-              return (
-                <article className="skill-card" data-reveal key={group.title}>
-                  <div className="skill-icon" aria-hidden="true">
-                    <Icon size={22} />
-                  </div>
-                  <h3>{group.title}</h3>
-                  <ul>
-                    {group.items.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </article>
-              );
-            })}
-          </div>
-
-          {/* Shopify Capability Highlight Banner */}
-          <div className="shopify-highlight-banner" data-reveal>
-            <div className="shopify-badge">
-              <ShoppingBag size={14} />
-              <span>Shopify Capability Highlight</span>
-            </div>
-            <h3>Shopify Store Development</h3>
-            <p>
-              Shopify Store Development — Built the Shopify store for Lookmefy and currently expanding my knowledge of the Shopify ecosystem.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="section" id="experience">
-        <div className="section-inner">
-          <div className="section-header" data-reveal>
-            <span className="section-kicker">Experience</span>
-            <h2 className="section-title">E-commerce automation and product engineering in motion.</h2>
-          </div>
-          <div className="experience-wrap">
-            <div className="timeline">
-              <span className="timeline-progress" aria-hidden="true" />
-              <article className="timeline-item" data-reveal>
-                <div className="timeline-meta">
-                  <span>Shippoz E-commerce</span>
-                  <span>May 2026 - Present</span>
-                </div>
-                <h3>AI Engineer Intern</h3>
-                <ul>
-                  <li>Co-developed Lookmefy and Skillomate with a team.</li>
-                  <li>Built the Shopify store for Lookmefy.</li>
-                  <li>Developed Android and iOS mobile applications and handled REST API integration with mobile applications.</li>
-                  <li>Implemented RAG workflows and trained and evaluated AI models for intelligent product features.</li>
-                  <li>Developed frontend and backend features using React.js, Node.js, and MongoDB.</li>
-                  <li>Managed deployment and maintenance using AWS, Vercel, Netlify, and Railway.</li>
-                  <li>Debugged and tested applications to improve reliability and performance.</li>
-                </ul>
-              </article>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section" id="projects">
-        <div className="section-inner">
-          <div className="section-header" data-reveal>
-            <span className="section-kicker">Projects &amp; Case Studies</span>
-            <h2 className="section-title">Verified engineering projects with depth, architecture, and proof.</h2>
-            <p className="section-copy">
-              Explore hands-on AI companions, inspection pipelines, and full-stack platforms with detailed problem statements and implementation evidence.
-            </p>
-          </div>
-
-          {/* Interactive Category Filter Tabs */}
-          <div className="project-filters" data-reveal>
-            <button
-              type="button"
-              className={`filter-btn ${selectedCategory === "all" ? "active" : ""}`}
-              onClick={() => setSelectedCategory("all")}
-            >
-              All Projects <span className="filter-count">{categoryCounts.all}</span>
-            </button>
-            <button
-              type="button"
-              className={`filter-btn ${selectedCategory === "featured" ? "active" : ""}`}
-              onClick={() => setSelectedCategory("featured")}
-            >
-              Featured &amp; Commercial <span className="filter-count">{categoryCounts.featured}</span>
-            </button>
-            <button
-              type="button"
-              className={`filter-btn ${selectedCategory === "ai" ? "active" : ""}`}
-              onClick={() => setSelectedCategory("ai")}
-            >
-              AI &amp; Vision <span className="filter-count">{categoryCounts.ai}</span>
-            </button>
-            <button
-              type="button"
-              className={`filter-btn ${selectedCategory === "fullstack" ? "active" : ""}`}
-              onClick={() => setSelectedCategory("fullstack")}
-            >
-              Full-Stack &amp; Systems <span className="filter-count">{categoryCounts.fullstack}</span>
-            </button>
-            <button
-              type="button"
-              className={`filter-btn ${selectedCategory === "hackathon" ? "active" : ""}`}
-              onClick={() => setSelectedCategory("hackathon")}
-            >
-              Hackathons <span className="filter-count">{categoryCounts.hackathon}</span>
-            </button>
-          </div>
-
-          <div className="projects-grid">
-            {filteredProjects.map((project, index) => (
-              <article className="project-card" key={project.id}>
-                <div className="project-index" aria-hidden="true">
-                  0{index + 1}
-                </div>
-                <div className="project-visual" aria-hidden="true">
-                  <SceneBlock variant={project.glyph} />
-                </div>
-                <div className="project-body">
-                  <div className="project-card-header">
-                    <span className="project-badge">
-                      <Trophy size={14} />
-                      {project.badge}
-                    </span>
-                    <span
-                      className={`demo-status-pill ${
-                        project.demoStatus === "Public Platform" || project.demoStatus === "Public Demo" || project.demoStatus === "Open Codebase"
-                          ? "public"
-                          : "request"
-                      }`}
-                    >
-                      <span className="status-dot" />
-                      {project.demoStatus}
-                    </span>
-                  </div>
-                  <h3>{project.title}</h3>
-                  <p>{project.summary}</p>
-                  <ul className="project-points">
-                    {project.points.map((point) => (
+          <ol className="journey" ref={timelineRef}>
+            {experience.map((job, index) => (
+              <li className={`journey-item ${index % 2 ? "is-right" : ""}`} key={job.company} data-reveal>
+                <span className="journey-node" aria-hidden="true">
+                  <Briefcase size={14} />
+                </span>
+                <article className="holo-card journey-card">
+                  <span className="date-chip">{job.period}</span>
+                  <h3>{job.role}</h3>
+                  <p className="journey-org">
+                    {job.company} <span className="badge">{job.type}</span>
+                  </p>
+                  <p className="meta-text">
+                    <MapPin size={13} /> {job.location}
+                  </p>
+                  <ul className="dot-list">
+                    {job.points.map((point) => (
                       <li key={point}>{point}</li>
                     ))}
                   </ul>
-                  <div className="tech-pills">
-                    {project.tech.map((item) => (
-                      <span key={item}>{item}</span>
-                    ))}
-                  </div>
-                  <div className="project-actions">
-                    {project.demoUrl && (
-                      <MagneticButton
-                        ariaLabel={`Visit website for ${project.title}`}
-                        className="primary"
-                        href={project.demoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <Globe size={15} />
-                        Visit Website
-                      </MagneticButton>
-                    )}
-                    <MagneticButton
-                      ariaLabel={`View detailed case study for ${project.title}`}
-                      className={project.demoUrl ? "secondary" : "primary"}
-                      onClick={(event) => openCaseStudy(project, event.currentTarget)}
-                    >
-                      <BookOpen size={15} />
-                      Case Study
-                    </MagneticButton>
-                    {project.github && (
-                      <MagneticButton
-                        ariaLabel={`Open GitHub for ${project.title}`}
-                        className="secondary"
-                        href={project.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <FaGithub size={15} />
-                        GitHub
-                      </MagneticButton>
-                    )}
-                    {!project.demoUrl && !project.github && (
-                      <MagneticButton
-                        ariaLabel={`Inquire about demo for ${project.title}`}
-                        className="secondary"
-                        onClick={(event) => openCaseStudy(project, event.currentTarget)}
-                      >
-                        <ExternalLink size={15} />
-                        Demo Info
-                      </MagneticButton>
-                    )}
-                  </div>
-                </div>
-              </article>
+                </article>
+              </li>
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section achievements-section" aria-label="Achievements">
-        <div className="section-inner">
-          <div className="section-header" data-reveal>
-            <span className="section-kicker">Achievements &amp; Recognition</span>
-            <h2 className="section-title">Verified recognition from competitive product sprints.</h2>
-          </div>
-        </div>
-        <div className="marquee" data-reveal>
-          <div className="marquee-track">
-            {repeatedAchievements.map((achievement, index) => (
-              <span className="achievement-badge" key={`${achievement}-${index}`}>
-                <Trophy size={18} />
-                {achievement}
+            <li className="journey-item" data-reveal>
+              <span className="journey-node" aria-hidden="true">
+                <GraduationCap size={14} />
               </span>
+              <article className="holo-card journey-card">
+                <span className="date-chip">{education.period}</span>
+                <h3>{education.degree}</h3>
+                <p className="journey-org">{education.school}</p>
+                <p className="meta-text">
+                  <MapPin size={13} /> {education.location}
+                </p>
+                <p className="fact-label">Relevant coursework</p>
+                <ul className="chip-row small">
+                  {education.coursework.map((course) => (
+                    <li key={course}>{course}</li>
+                  ))}
+                </ul>
+              </article>
+            </li>
+          </ol>
+
+          <h3 className="group-title" data-reveal>
+            Achievements
+          </h3>
+          <ol className="awards" data-stagger>
+            {achievements.map((item, index) => {
+              const Icon = rankIcons[index] ?? Award;
+              return (
+                <li className="holo-card award-card" key={item.event}>
+                  <span className="award-icon" aria-hidden="true">
+                    <Icon size={22} />
+                  </span>
+                  <p className="award-rank">{item.rank}</p>
+                  <h4>{item.event}</h4>
+                  <p>{item.detail}</p>
+                </li>
+              );
+            })}
+          </ol>
+
+          <h3 className="group-title" data-reveal>
+            Certifications &amp; job simulations
+          </h3>
+          <ul className="certs" data-stagger>
+            {certifications.map((cert) => (
+              <li className="holo-card cert" key={cert.name}>
+                <BadgeCheck size={20} className="cert-icon" aria-hidden="true" />
+                <span className="cert-name">{cert.name}</span>
+                <span className="cert-meta">
+                  {cert.issuer} · {cert.date}
+                </span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
-      <section className="section signal-section" aria-label="Portfolio signal">
-        <div className="section-inner signal-grid">
-          <div className="signal-copy" data-reveal>
-            <span className="section-kicker">Why it stands out</span>
-            <h2 className="section-title">Motion with purpose, not just decoration.</h2>
-            <p className="section-copy">
-              The page uses scroll progress as the controller: every reveal, rotation, and case-study
-              entrance can be played forward or backward by the visitor without breaking performance.
+      {/* ------------------------------------------------------------ TECH STACK */}
+      <section className="section" id="tech-stack">
+        <div className="container">
+          <SectionHeading
+            kicker="Tech stack & tools"
+            title="Technologies I Work With"
+            copy="The tools behind my projects. The Skills section shows how I group and use them."
+          />
+          <ul className="stack-grid" data-stagger onPointerMove={handleSpotlight}>
+            {techStack.map((tech) => (
+              <li className="stack-item" key={tech.name} data-spotlight>
+                <span className="stack-icon">
+                  <TechIcon name={tech.name} size={20} />
+                </span>
+                <span>
+                  <span className="stack-name">{tech.name}</span>
+                  <span className="stack-kind">{tech.kind}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ CONTACT */}
+      <section className="section contact" id="contact">
+        <div className="container">
+          <div className="contact-head">
+            <p className="kicker is-center" data-reveal>
+              Contact
+            </p>
+            <h2 className="contact-title" data-reveal>
+              Let&apos;s Build <span className="gold-text">Something Great</span>
+            </h2>
+            <p className="contact-sub" data-reveal>
+              Arslan Ali Mansoori <span>|</span> AI Engineer &amp; Full-Stack Developer
             </p>
           </div>
-          <div className="signal-list">
-            <article className="signal-card" data-reveal>
-              <Stars size={22} />
-              <h3>Cinematic first fold</h3>
-              <p>Layered 3D geometry, smooth cursor response, and strong name-first positioning.</p>
-            </article>
-            <article className="signal-card" data-reveal>
-              <Zap size={22} />
-              <h3>Scroll-controlled story</h3>
-              <p>Scrubbed animation reverses naturally when visitors move back up the page.</p>
-            </article>
-          </div>
-        </div>
-      </section>
 
-      <section className="section" id="contact">
-        <div className="section-inner">
-          <div className="education-contact-grid">
-            <article className="education-panel" data-reveal>
-              <span className="section-kicker">Education</span>
-              <h3>Bachelor of Technology, CSE</h3>
-              <p>
-                Sushila Devi Bansal College of Engineering, focused on AI systems, web development, and
-                practical product building.
-              </p>
-              <ul className="education-meta">
-                <li>
-                  <GraduationCap size={18} />
-                  2024 - 2028
-                </li>
-                <li>
-                  <MapPin size={18} />
-                  Indore, India
-                </li>
-              </ul>
-            </article>
-            <article className="contact-panel" data-reveal>
-              <div className="contact-content">
-                <span className="section-kicker">Contact &amp; Collaboration</span>
-                <h2>Let&apos;s build something practical</h2>
-                <p>
-                  Available for AI workflows, full-stack product builds, e-commerce automation, and fast
-                  prototype collaboration.
-                </p>
-                <ul className="contact-list">
-                  <li>
-                    <a
-                      href="mailto:arslanmansoori93@gmail.com?subject=Project%20Inquiry%20-%20Arslan%27s%20Portfolio"
-                      title="Send email to Arslan"
-                    >
-                      <Mail size={18} />
-                      arslanmansoori93@gmail.com
-                    </a>
-                    <button
-                      type="button"
-                      onClick={copyEmail}
-                      className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 ml-2 px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 transition-colors"
-                      aria-label="Copy email address"
-                    >
-                      <Copy size={13} /> Copy
-                    </button>
-                  </li>
-                  <li>
-                    <a href="tel:+919131045507" title="Call Arslan">
-                      <Phone size={18} />
-                      +91 9131045507
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="https://github.com/Arslan93"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="Arslan's GitHub Profile"
-                    >
-                      <FaGithub size={18} />
-                      github.com/Arslan93
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="https://linkedin.com/in/arslan-ali-mansoori-bb6237331"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="Arslan's LinkedIn Profile"
-                    >
-                      <FaLinkedinIn size={18} />
-                      linkedin.com/in/arslan-ali-mansoori-bb6237331
-                    </a>
-                  </li>
-                </ul>
-                <div className="contact-actions">
-                  <a
-                    className="icon-link magnetic"
-                    href="mailto:arslanmansoori93@gmail.com?subject=Project%20Inquiry%20-%20Arslan%27s%20Portfolio"
-                    aria-label="Email Arslan"
-                  >
-                    <Mail size={19} />
-                  </a>
-                  <a
-                    className="icon-link magnetic"
-                    href="https://github.com/Arslan93"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Open GitHub"
-                  >
-                    <FaGithub size={19} />
-                  </a>
-                  <a
-                    aria-label="Open LinkedIn"
-                    className="icon-link magnetic"
-                    href="https://linkedin.com/in/arslan-ali-mansoori-bb6237331"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <FaLinkedinIn size={19} />
-                  </a>
-                  <a
-                    aria-label="Download resume"
-                    className="icon-link magnetic"
-                    download="Arslan_Ali_Mansoori_Resume.pdf"
-                    href="/arslan-ali-mansoori-resume.pdf"
-                  >
-                    <Download size={19} />
-                  </a>
-                </div>
-              </div>
-              <div className="contact-scene" aria-hidden="true">
-                <SceneBlock variant="contact" />
-              </div>
-            </article>
-          </div>
-        </div>
-        <p className="footer-note">
-          Designed as a cinematic AI portfolio with reduced-motion support and deploy-ready assets.
-        </p>
-      </section>
-
-      {/* Case Study Modal Dialog */}
-      {activeCaseStudy && (
-        <div
-          className="modal-overlay"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeCaseStudy();
-          }}
-        >
-          <div
-            ref={dialogRef}
-            className="case-study-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="modal-case-study-title"
-            aria-describedby="modal-case-study-summary"
-          >
-            <div className="case-study-topbar">
-              <span className="case-study-badge">
-                <Trophy size={14} />
-                {activeCaseStudy.badge}
-              </span>
-              <button
-                ref={modalCloseRef}
-                className="modal-close-btn"
-                onClick={closeCaseStudy}
-                aria-label="Close case study dialog"
-                type="button"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="case-study-content">
-              <h3 id="modal-case-study-title" className="case-study-title">
-                {activeCaseStudy.title}
-              </h3>
-              <p id="modal-case-study-summary" className="case-study-summary">
-                {activeCaseStudy.summary}
-              </p>
-
-            <div className="case-study-grid">
-              <div className="case-study-card">
-                <h4>
-                  <Shield size={16} /> Problem Statement
-                </h4>
-                <p>{activeCaseStudy.caseStudy.problem}</p>
-              </div>
-
-              <div className="case-study-card">
-                <h4>
-                  <Zap size={16} /> Proposed Solution
-                </h4>
-                <p>{activeCaseStudy.caseStudy.solution}</p>
-              </div>
-
-              <div className="case-study-card full-width">
-                <h4>
-                  <Layers size={16} /> System Architecture &amp; Tech Stack
-                </h4>
-                <p>{activeCaseStudy.caseStudy.architecture}</p>
-                <div className="tech-pills" style={{ marginTop: "0.8rem" }}>
-                  {activeCaseStudy.tech.map((item) => (
-                    <span key={item}>{item}</span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="case-study-card">
-                <h4>
-                  <CheckCircle2 size={16} /> Key Implemented Features
-                </h4>
-                <ul>
-                  {activeCaseStudy.caseStudy.keyFeatures.map((feature) => (
-                    <li key={feature}>{feature}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="case-study-card">
-                <h4>
-                  <BrainCircuit size={16} /> My Contribution
-                </h4>
-                <p>{activeCaseStudy.caseStudy.contribution}</p>
-              </div>
-
-              <div className="case-study-card">
-                <h4>
-                  <Code2 size={16} /> Technical Challenges
-                </h4>
-                <ul>
-                  {activeCaseStudy.caseStudy.technicalChallenges.map((challenge) => (
-                    <li key={challenge}>{challenge}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="case-study-card">
-                <h4>
-                  <Trophy size={16} /> Verified Proof &amp; Outcome
-                </h4>
-                <p>{activeCaseStudy.caseStudy.evidence}</p>
-              </div>
-            </div>
-
-            <div className="case-study-footer">
-              <div className="demo-status-pill public">
-                <span className="status-dot" />
-                <span>{activeCaseStudy.demoStatus}</span>
-              </div>
-              <div className="case-study-footer-actions">
-                {activeCaseStudy.demoUrl && (
-                  <MagneticButton
-                    ariaLabel={`Visit website for ${activeCaseStudy.title}`}
-                    className="primary"
-                    href={activeCaseStudy.demoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Globe size={15} />
-                    Visit Website
-                  </MagneticButton>
-                )}
-                {activeCaseStudy.github && (
-                  <MagneticButton
-                    ariaLabel={`Open GitHub repository for ${activeCaseStudy.title}`}
-                    className="secondary"
-                    href={activeCaseStudy.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <FaGithub size={15} />
-                    GitHub
-                  </MagneticButton>
-                )}
-                <MagneticButton
-                  ariaLabel={`Discuss ${activeCaseStudy.title}`}
-                  className={activeCaseStudy.demoUrl ? "secondary" : "primary"}
-                  onClick={() => {
-                    closeCaseStudy();
-                    scrollTo("#contact");
-                  }}
+          <div className="contact-layout">
+            <ul className="contact-list" data-stagger>
+              <li className="holo-card">
+                <span className="hub-icon">
+                  <Mail size={18} />
+                </span>
+                <span className="contact-text">
+                  <span className="fact-label">Email</span>
+                  <a href={contact.mailto}>{contact.email}</a>
+                </span>
+                <button
+                  type="button"
+                  className="icon-btn icon-btn-sm"
+                  onClick={copyEmail}
+                  aria-label={copied ? "Email address copied" : "Copy email address"}
+                  title="Copy email address"
                 >
-                  <Mail size={15} />
-                  Discuss Project
-                </MagneticButton>
-              </div>
-            </div>
-            </div>
+                  {copied ? <Check size={16} /> : <Copy size={16} />}
+                </button>
+              </li>
+              <li className="holo-card">
+                <span className="hub-icon">
+                  <Phone size={18} />
+                </span>
+                <span className="contact-text">
+                  <span className="fact-label">Phone</span>
+                  <a href={contact.tel}>{contact.phone}</a>
+                </span>
+              </li>
+              <li className="holo-card">
+                <span className="hub-icon">
+                  <FaLinkedinIn size={17} />
+                </span>
+                <span className="contact-text">
+                  <span className="fact-label">LinkedIn</span>
+                  <a href={contact.linkedin} target="_blank" rel="noopener noreferrer">
+                    {contact.linkedinLabel}
+                  </a>
+                </span>
+              </li>
+              <li className="holo-card">
+                <span className="hub-icon">
+                  <FaGithub size={17} />
+                </span>
+                <span className="contact-text">
+                  <span className="fact-label">GitHub</span>
+                  <a href={contact.github} target="_blank" rel="noopener noreferrer">
+                    {contact.githubLabel}
+                  </a>
+                </span>
+              </li>
+              <li className="holo-card">
+                <span className="hub-icon">
+                  <FileText size={18} />
+                </span>
+                <span className="contact-text">
+                  <span className="fact-label">Resume</span>
+                  <a href={contact.resume} download="Arslan_Ali_Mansoori_Resume.pdf">
+                    Download PDF
+                  </a>
+                </span>
+                <span className="meta-text">
+                  <MapPin size={13} /> {profile.location}
+                </span>
+              </li>
+            </ul>
+
+            <form className="holo-card contact-form" onSubmit={sendMessage} data-reveal>
+              <h3 className="card-heading">Send a message</h3>
+              <label>
+                <span>Name</span>
+                <input
+                  required
+                  name="name"
+                  autoComplete="name"
+                  value={form.name}
+                  onChange={(event) => setForm({ ...form, name: event.target.value })}
+                />
+              </label>
+              <label>
+                <span>Your email</span>
+                <input
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  value={form.email}
+                  onChange={(event) => setForm({ ...form, email: event.target.value })}
+                />
+              </label>
+              <label>
+                <span>Message</span>
+                <textarea
+                  required
+                  name="message"
+                  rows={5}
+                  value={form.message}
+                  onChange={(event) => setForm({ ...form, message: event.target.value })}
+                />
+              </label>
+              <button type="submit" className="btn btn-gold btn-lg">
+                <Send size={17} /> Send message
+              </button>
+              <p className="form-note">Opens your email app with the message filled in.</p>
+            </form>
           </div>
+        </div>
+      </section>
+
+      <footer className="footer">
+        <div className="container footer-inner">
+          <p>© 2026 Arslan Ali Mansoori · AI Engineer &amp; Full-Stack Developer</p>
+          <div className="footer-links">
+            <a href={contact.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+              <FaGithub size={17} />
+            </a>
+            <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+              <FaLinkedinIn size={17} />
+            </a>
+            <a href={contact.mailto} aria-label="Email">
+              <Mail size={17} />
+            </a>
+            <a className="to-top" href="#top" onClick={(event) => goTo(event, "top")}>
+              Back to top <ArrowUp size={14} />
+            </a>
+          </div>
+        </div>
+      </footer>
+
+      {copied && (
+        <div className="toast" role="status">
+          <Check size={16} /> Email address copied
         </div>
       )}
 
-      {/* Copy Toast Notice */}
-      {toastMessage && (
-        <div className="toast-notice" role="status" aria-live="polite">
-          <Check size={18} color="#10b981" />
-          <span>{toastMessage}</span>
-        </div>
+      {activeProject && (
+        <CaseStudyModal
+          project={activeProject}
+          onClose={closeCaseStudy}
+          onDiscuss={() => {
+            setActiveProject(null);
+            window.requestAnimationFrame(() =>
+              document.getElementById("contact")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" }),
+            );
+          }}
+        />
       )}
     </main>
   );
 }
+
+export type { Project } from "./portfolio/data";

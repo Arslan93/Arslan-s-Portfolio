@@ -1,0 +1,108 @@
+import { Bot, Database, FileSearch, Network, ScanLine, Sparkles } from "lucide-react";
+import type { ComponentType } from "react";
+import { FaAws } from "react-icons/fa6";
+import {
+  SiCss,
+  SiDocker,
+  SiFastapi,
+  SiGit,
+  SiGithub,
+  SiHtml5,
+  SiJavascript,
+  SiMongodb,
+  SiMysql,
+  SiNetlify,
+  SiNextdotjs,
+  SiNodedotjs,
+  SiOllama,
+  SiOpenjdk,
+  SiPostgresql,
+  SiPython,
+  SiRailway,
+  SiReact,
+  SiRedis,
+  SiScikitlearn,
+  SiSocketdotio,
+  SiSqlite,
+  SiTailwindcss,
+  SiTensorflow,
+  SiTypescript,
+  SiVercel,
+} from "react-icons/si";
+
+type IconType = ComponentType<{ size?: number; className?: string; "aria-hidden"?: boolean | "true" }>;
+
+/** Icon for a technology name as it appears in data.ts. */
+export const techIcons: Record<string, IconType> = {
+  Python: SiPython,
+  Java: SiOpenjdk,
+  JavaScript: SiJavascript,
+  TypeScript: SiTypescript,
+  SQL: Database,
+  "React.js": SiReact,
+  React: SiReact,
+  "React Native": SiReact,
+  "Next.js": SiNextdotjs,
+  HTML: SiHtml5,
+  CSS: SiCss,
+  "Node.js": SiNodedotjs,
+  FastAPI: SiFastapi,
+  "REST APIs": Network,
+  WebSockets: SiSocketdotio,
+  MongoDB: SiMongodb,
+  MySQL: SiMysql,
+  PostgreSQL: SiPostgresql,
+  SQLite: SiSqlite,
+  Redis: SiRedis,
+  TensorFlow: SiTensorflow,
+  YOLO: ScanLine,
+  "Scikit-learn": SiScikitlearn,
+  "LLM APIs": Bot,
+  "Generative AI": Sparkles,
+  RAG: FileSearch,
+  Git: SiGit,
+  GitHub: SiGithub,
+  Docker: SiDocker,
+  AWS: FaAws,
+  "AWS (EC2, S3, Bedrock)": FaAws,
+  Railway: SiRailway,
+  Netlify: SiNetlify,
+  Vercel: SiVercel,
+  Ollama: SiOllama,
+  "Tailwind CSS": SiTailwindcss,
+};
+
+export function TechIcon({ name, size = 18 }: { name: string; size?: number }) {
+  const Icon = techIcons[name] ?? Sparkles;
+  return <Icon size={size} aria-hidden="true" />;
+}
+
+/** The Tech Stack section: every tool with a short category. */
+export const techStack: { name: string; kind: string }[] = [
+  { name: "Python", kind: "Language" },
+  { name: "JavaScript", kind: "Language" },
+  { name: "TypeScript", kind: "Language" },
+  { name: "Java", kind: "Language" },
+  { name: "React", kind: "Frontend" },
+  { name: "Next.js", kind: "Framework" },
+  { name: "Tailwind CSS", kind: "Styling" },
+  { name: "Node.js", kind: "Backend" },
+  { name: "FastAPI", kind: "Backend" },
+  { name: "WebSockets", kind: "Real-time" },
+  { name: "MongoDB", kind: "Database" },
+  { name: "PostgreSQL", kind: "Database" },
+  { name: "MySQL", kind: "Database" },
+  { name: "SQLite", kind: "Database" },
+  { name: "Redis", kind: "Cache" },
+  { name: "TensorFlow", kind: "Machine learning" },
+  { name: "Scikit-learn", kind: "Machine learning" },
+  { name: "YOLO", kind: "Computer vision" },
+  { name: "Ollama", kind: "Local LLMs" },
+  { name: "Docker", kind: "Containers" },
+  { name: "AWS", kind: "Cloud" },
+  { name: "Vercel", kind: "Hosting" },
+  { name: "Netlify", kind: "Hosting" },
+  { name: "Railway", kind: "Hosting" },
+  { name: "Git", kind: "Version control" },
+  { name: "GitHub", kind: "Collaboration" },
+];

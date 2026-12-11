@@ -64,43 +64,50 @@ test("renders verified skills categories, projects, and SEO metadata", async () 
   assert.match(html, /schema\.org/i);
   assert.match(html, /"jobTitle":"AI Engineer &amp; Full-Stack Developer"|"jobTitle":"AI Engineer & Full-Stack Developer"/i);
 
-  // 8 Verified Skills Categories
+  // Skills categories (from the resume)
   assert.match(html, /Programming Languages/i);
   assert.match(html, /Frontend Development/i);
-  assert.match(html, /Backend and APIs/i);
+  assert.match(html, /Backend Development/i);
   assert.match(html, /Databases/i);
-  assert.match(html, /Artificial Intelligence &amp; ML|Artificial Intelligence & ML/i);
-  assert.match(html, /Mobile Development/i);
-  assert.match(html, /Cloud, Deployment &amp; Tools|Cloud, Deployment & Tools/i);
-  assert.match(html, /E-commerce/i);
+  assert.match(html, /AI \/ Machine Learning/i);
+  assert.match(html, /Tools &amp; Platforms|Tools & Platforms/i);
 
-  // Shopify Capability Highlight Banner
-  assert.match(html, /Shopify Store Development/i);
-  assert.match(html, /Built the Shopify store for Lookmefy/i);
-
-  // Verified Projects & Live URLs
+  // Live platforms
   assert.match(html, /Lookmefy/i);
   assert.match(html, /Virtual Try-On/i);
   assert.match(html, /https:\/\/lookmefy\.in\//i);
   assert.match(html, /Skillomate/i);
   assert.match(html, /Learning Platform/i);
   assert.match(html, /https:\/\/skillomate\.in\//i);
-  assert.match(html, /AeroInspect AI/i);
-  assert.match(html, /DeepGuard - AI Photo Detector/i);
-  assert.match(html, /SERA - Personal AI Desktop Companion/i);
-  assert.match(html, /Sustainability Development System/i);
-  assert.match(html, /LaxVault - Legal Records Dashboard/i);
-  assert.match(html, /CleanVision India - Civic AI Monitoring/i);
 
-  // Verified Shippoz Internship Responsibilities
-  assert.match(html, /Co-developed Lookmefy and Skillomate with a team/i);
-  assert.match(html, /Built the Shopify store for Lookmefy/i);
-  assert.match(html, /Developed Android and iOS mobile applications/i);
-  assert.match(html, /REST API integration with mobile applications/i);
-  assert.match(html, /Implemented RAG workflows/i);
+  // Resume projects
+  assert.match(html, /Bayora/);
+  assert.match(html, /AI Safety Evaluation Workbench/i);
+  assert.match(html, /SERA/);
+  assert.match(html, /AI Desktop Assistant/i);
+  assert.match(html, /DeepGuard/);
+  assert.match(html, /AI-Generated Media Detection Platform/i);
+  assert.match(html, /AeroInspect/);
+  assert.match(html, /AI-Powered Drone Inspection Platform/i);
 
-  // Verified Hackathon Achievements
+  // Experience
+  assert.match(html, /AI Engineer &amp; DevOps Enthusiast|AI Engineer & DevOps Enthusiast/i);
+  assert.match(html, /Shippoz/);
+  assert.match(html, /Co-developed two live platforms/i);
+  assert.match(html, /Implemented Retrieval-Augmented Generation \(RAG\) workflows/i);
+  assert.match(html, /Managed application deployment and maintenance using AWS, Vercel, Netlify, and Railway/i);
+  assert.match(html, /Artificial Intelligence Intern/i);
+  assert.match(html, /Codec Technologies Pvt\. Ltd\./i);
+
+  // Education
+  assert.match(html, /Sushila Devi Bansal College of Engineering/i);
+  assert.match(html, /Computer Science – Software Engineering/i);
+
+  // Achievements & certifications
+  assert.match(html, /IIT Indore × IBM Qiskit Fall Fest 2026/i);
   assert.match(html, /IIM Indore Hackathon/i);
   assert.match(html, /Sage University Hackathon/i);
+  assert.match(html, /AI Fluency Framework &amp; Foundations|AI Fluency Framework & Foundations/i);
+  assert.match(html, /JPMorgan Chase &amp; Co\.|JPMorgan Chase & Co\./i);
 });
 
